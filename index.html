@@ -530,6 +530,52 @@
       box-shadow: 0 0 0 1px #1D202B;
     }
 
+
+    .tile-delete-popover {
+      position: fixed;
+      z-index: 90;
+      background: #FFFFFF;
+      border: 1px solid #E2E6F2;
+      border-radius: 16px;
+      box-shadow: 0 16px 36px rgba(24, 27, 36, 0.22);
+      padding: 6px;
+      min-width: 196px;
+      animation: modalPopIn 0.14s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .tile-delete-popover-title {
+      padding: 6px 10px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #6C7284;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 240px;
+    }
+    .tile-delete-popover-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: #DC2626;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .tile-delete-popover-btn:hover { background: #FEE2E2; }
+    .inv-picker-tile.is-long-pressing,
+    .inv-picker-card.is-long-pressing {
+      border-color: #DC2626 !important;
+      background: #FEF2F2 !important;
+      transform: scale(0.96);
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-[#1D202B] selection:text-white">
@@ -559,6 +605,16 @@
   </header>
 
   <main id="appContainer" class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-14"></main>
+
+  
+  <div id="tileDeleteBackdrop" onclick="closeTileDeleteMenu()" class="fixed inset-0 z-80 hidden"></div>
+  <div id="tileDeletePopover" class="tile-delete-popover hidden" role="menu">
+    <div id="tileDeletePopoverTitle" class="tile-delete-popover-title">Плитка</div>
+    <button type="button" id="tileDeletePopoverBtn" class="tile-delete-popover-btn" role="menuitem">
+      <span>🗑</span>
+      <span>Удалить</span>
+    </button>
+  </div>
 
   <div id="toastRoot" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
@@ -869,6 +925,13 @@
             <input id="invMetaField" type="text" autocomplete="off" placeholder="Выберите размер/вид или введите вручную" class="combo-input w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm focus:outline-none focus:border-[#1D202B]" />
             <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
             <div class="combo-menu"></div>
+          </div>
+          <div id="invMetaQuickMenu" class="hidden mt-2 p-2.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#6C7284]">Быстрый выбор размера / вида</span>
+              <button type="button" onclick="toggleInvMetaQuickMenu(false)" class="text-[11px] font-bold text-[#6C7284] hover:text-[#181B24]">Скрыть</button>
+            </div>
+            <div id="invMetaQuickGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
           </div>
         </div>
         <div class="flex items-center gap-2.5 pt-1">
@@ -2795,6 +2858,11 @@
               openInventoryPicker('');
               return;
             }
+            if (wrap.getAttribute('data-combo') === 'invMeta') {
+              closeAllCombos();
+              toggleInvMetaQuickMenu();
+              return;
+            }
             const isOpen = wrap.classList.contains('is-open');
             closeAllCombos(wrap);
 
@@ -3007,6 +3075,42 @@
       };
     }
 
+    function toggleInvMetaQuickMenu(forceState = null) {
+      const menu = document.getElementById('invMetaQuickMenu');
+      if (!menu) return;
+      const shouldOpen = forceState !== null ? forceState : menu.classList.contains('hidden');
+      if (shouldOpen) {
+        const nameVal = document.getElementById('invNameField')?.value || '';
+        updateInventoryMetaSuggestions(nameVal);
+        menu.classList.remove('hidden');
+      } else {
+        menu.classList.add('hidden');
+      }
+    }
+
+    function selectInvMetaOption(val) {
+      const inp = document.getElementById('invMetaField');
+      if (!inp) return;
+      const cur = (inp.value || '').trim();
+      if (!cur) inp.value = val;
+      else if (!cur.toLowerCase().includes(val.toLowerCase())) inp.value = `${cur}, ${val}`;
+      else inp.value = val;
+      inp.dispatchEvent(new Event('input', { bubbles: true }));
+      renderInvMetaQuickGrid(inp.value);
+    }
+
+    function renderInvMetaQuickGrid(currentVal = '') {
+      const grid = document.getElementById('invMetaQuickGrid');
+      if (!grid) return;
+      const nameVal = document.getElementById('invNameField')?.value || '';
+      const cfg = getSmartMetaSuggestions(nameVal);
+      const curLow = (currentVal || '').trim().toLowerCase();
+      grid.innerHTML = cfg.options.map(opt => {
+        const active = curLow && (curLow === opt.toLowerCase() || curLow.includes(opt.toLowerCase()));
+        return `<button type="button" onclick="selectInvMetaOption(${JSON.stringify(opt).replace(/"/g, '&quot;')})" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border transition ${active ? 'bg-[#1D202B] text-white border-[#1D202B]' : 'bg-white text-[#181B24] border-[#E2E6F2] hover:border-[#1D202B]'}">${escapeHtml(opt)}</button>`;
+      }).join('');
+    }
+
     function updateInventoryMetaSuggestions(itemName) {
       const cfg = getSmartMetaSuggestions(itemName);
       const lbl = document.getElementById('invMetaLabel');
@@ -3014,6 +3118,7 @@
       if (lbl) lbl.textContent = cfg.label;
       if (inp) inp.placeholder = cfg.placeholder;
       fillDatalist('invMetaOptionsList', cfg.options);
+      renderInvMetaQuickGrid(inp ? inp.value : '');
     }
 
     function populateStandardSelects() {
@@ -3426,29 +3531,148 @@
       openModal('modalInventoryPicker');
     }
 
-    function renderInventoryPickerGrid(query = '') {
-      const grid = document.getElementById('invPickerGrid');
-      if (!grid) return;
-      const q = (query || '').trim().toLowerCase();
-
-      // Merge built-in visual items with any custom saved inventory names
-      const seen = new Set(INVENTORY_PICKER_ITEMS.map(it => it.value.toLowerCase()));
-      const allItems = [...INVENTORY_PICKER_ITEMS];
+    function getMergedInventoryPickerItems() {
+      const seen = new Set();
+      const allItems = [];
+      for (const it of INVENTORY_PICKER_ITEMS) {
+        if (isHiddenSuggestion('invName', it.value)) continue;
+        seen.add(it.value.toLowerCase());
+        allItems.push({ ...it });
+      }
       for (const raw of getAllInventoryNameSuggestions()) {
-        const clean = String(raw || '').trim();
+        const clean = String(raw || '').replace(/\s+/g, ' ').trim();
         if (!clean || seen.has(clean.toLowerCase())) continue;
         if (isHiddenSuggestion('invName', clean)) continue;
         seen.add(clean.toLowerCase());
         const meta = resolveEquipmentSearchMeta(clean);
         allItems.push({ value: clean, title: clean, sub: 'Из списка', art: meta.fallback });
       }
+      return allItems;
+    }
+
+    let longPressTimer = null;
+    let longPressTriggered = false;
+    let pendingDeleteTileValue = null;
+
+    function closeTileDeleteMenu() {
+      pendingDeleteTileValue = null;
+      document.getElementById('tileDeletePopover')?.classList.add('hidden');
+      document.getElementById('tileDeleteBackdrop')?.classList.add('hidden');
+      document.querySelectorAll('.is-long-pressing').forEach(el => el.classList.remove('is-long-pressing'));
+    }
+
+    function openTileDeleteMenu(el, itemValue, itemTitle, clientX, clientY) {
+      closeTileDeleteMenu();
+      pendingDeleteTileValue = itemValue;
+      if (el) el.classList.add('is-long-pressing');
+      const pop = document.getElementById('tileDeletePopover');
+      const backdrop = document.getElementById('tileDeleteBackdrop');
+      const titleEl = document.getElementById('tileDeletePopoverTitle');
+      const btnEl = document.getElementById('tileDeletePopoverBtn');
+      if (!pop || !backdrop || !titleEl || !btnEl) return;
+
+      titleEl.textContent = itemTitle || itemValue;
+      btnEl.onclick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const val = pendingDeleteTileValue;
+        closeTileDeleteMenu();
+        if (!val) return;
+        deleteSuggestionItem('invName', val);
+        const curName = document.getElementById('invNameField')?.value || '';
+        renderInlineInventoryPicker(curName);
+        renderInventoryPickerGrid(document.getElementById('invPickerSearch')?.value || '');
+      };
+
+      const rect = el ? el.getBoundingClientRect() : { left: 20, bottom: 120, width: 160 };
+      const popW = 204;
+      const popH = 82;
+      let left = (typeof clientX === 'number' && clientX > 0) ? clientX - popW / 2 : rect.left + rect.width / 2 - popW / 2;
+      left = Math.max(12, Math.min(window.innerWidth - popW - 12, left));
+      let top = (typeof clientY === 'number' && clientY > 0) ? clientY + 10 : rect.bottom + 6;
+      if (top + popH > window.innerHeight - 12) top = Math.max(12, rect.top - popH - 8);
+
+      pop.style.left = `${left}px`;
+      pop.style.top = `${top}px`;
+      backdrop.classList.remove('hidden');
+      pop.classList.remove('hidden');
+    }
+
+    function bindTileLongPress(container, selector, onSelectFn) {
+      if (!container) return;
+      container.querySelectorAll(selector).forEach(tile => {
+        const val = tile.getAttribute('data-tile-value');
+        const title = tile.getAttribute('data-tile-title') || val;
+        if (!val) return;
+        let startX = 0;
+        let startY = 0;
+        let ptrX = 0;
+        let ptrY = 0;
+
+        const clearTimer = () => {
+          if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+          tile.classList.remove('is-long-pressing');
+        };
+
+        tile.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+          longPressTriggered = false;
+          startX = e.clientX;
+          startY = e.clientY;
+          ptrX = e.clientX;
+          ptrY = e.clientY;
+          clearTimer();
+          longPressTimer = setTimeout(() => {
+            longPressTriggered = true;
+            if (navigator.vibrate) {
+              try { navigator.vibrate(25); } catch (_) {}
+            }
+            openTileDeleteMenu(tile, val, title, ptrX, ptrY);
+          }, 360);
+        }, { passive: true });
+
+        tile.addEventListener('pointermove', (e) => {
+          ptrX = e.clientX;
+          ptrY = e.clientY;
+          if (Math.abs(e.clientX - startX) > 10 || Math.abs(e.clientY - startY) > 10) {
+            clearTimer();
+          }
+        }, { passive: true });
+
+        tile.addEventListener('pointerup', clearTimer, { passive: true });
+        tile.addEventListener('pointercancel', clearTimer, { passive: true });
+        tile.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          longPressTriggered = true;
+          openTileDeleteMenu(tile, val, title, e.clientX, e.clientY);
+        });
+        tile.addEventListener('click', (e) => {
+          if (longPressTriggered) {
+            e.preventDefault();
+            e.stopPropagation();
+            longPressTriggered = false;
+            return;
+          }
+          onSelectFn(val);
+        });
+      });
+    }
+
+    function renderInventoryPickerGrid(query = '') {
+      const grid = document.getElementById('invPickerGrid');
+      if (!grid) return;
+      const q = (query || '').trim().toLowerCase();
+      const allItems = getMergedInventoryPickerItems();
 
       const filtered = q
         ? allItems.filter(it => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.value.toLowerCase().includes(q))
         : allItems;
 
       const cardsHtml = filtered.map(it => `
-        <button type="button" class="inv-picker-card" onclick="selectInventoryFromPicker(${JSON.stringify(it.value).replace(/"/g, '&quot;')})">
+        <button type="button" class="inv-picker-card select-none" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" data-tile-value="${escapeHtml(it.value)}" data-tile-title="${escapeHtml(it.title)}">
           <div class="inv-picker-icon">${getStudioEquipmentArtworkSVG(it.art)}</div>
           <div class="inv-picker-card-text">
             <div class="inv-picker-card-title">${escapeHtml(it.title)}</div>
@@ -3468,6 +3692,7 @@
       `;
 
       grid.innerHTML = cardsHtml + otherCard;
+      bindTileLongPress(grid, '.inv-picker-card[data-tile-value]', (val) => selectInventoryFromPicker(val));
     }
 
     function selectInventoryFromPicker(val) {
@@ -3586,23 +3811,14 @@
       if (!grid) return;
       const q = (document.getElementById('invDropdownSearch')?.value || '').trim().toLowerCase();
       const curLow = (currentValue || '').trim().toLowerCase();
-      const seen = new Set(INVENTORY_PICKER_ITEMS.map(it => it.value.toLowerCase()));
-      const allItems = [...INVENTORY_PICKER_ITEMS];
-      for (const raw of getAllInventoryNameSuggestions()) {
-        const clean = String(raw || '').trim();
-        if (!clean || seen.has(clean.toLowerCase())) continue;
-        if (isHiddenSuggestion('invName', clean)) continue;
-        seen.add(clean.toLowerCase());
-        const meta = resolveEquipmentSearchMeta(clean);
-        allItems.push({ value: clean, title: clean, sub: 'Из списка', art: meta.fallback });
-      }
+      const allItems = getMergedInventoryPickerItems();
       const filtered = q
         ? allItems.filter(it => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.value.toLowerCase().includes(q))
         : allItems;
       const cardsHtml = filtered.map(it => {
         const active = curLow && it.value.toLowerCase() === curLow ? ' is-selected' : '';
         return `
-          <button type="button" class="inv-picker-tile${active}" onclick="selectInventoryFromInlinePicker(${JSON.stringify(it.value).replace(/"/g, '&quot;')})">
+          <button type="button" class="inv-picker-tile${active} select-none" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" data-tile-value="${escapeHtml(it.value)}" data-tile-title="${escapeHtml(it.title)}">
             <div class="inv-picker-icon">${getStudioEquipmentArtworkSVG(it.art)}</div>
             <div class="min-w-0 flex-1">
               <div class="text-xs sm:text-sm font-extrabold text-[#181B24] leading-tight truncate">${escapeHtml(it.title)}</div>
@@ -3621,6 +3837,7 @@
         </button>
       `;
       grid.innerHTML = cardsHtml + otherCard;
+      bindTileLongPress(grid, '.inv-picker-tile[data-tile-value]', (val) => selectInventoryFromInlinePicker(val));
     }
 
     function selectInventoryFromInlinePicker(val) {

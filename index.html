@@ -259,6 +259,39 @@
     .animate-toast {
       animation: toastPop 2.2s ease forwards;
     }
+  
+    /* Custom Mobile-Friendly Combobox */
+    .combo-wrap { position: relative; width: 100%; }
+    .combo-input { padding-right: 2.25rem !important; }
+    .combo-toggle {
+      position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
+      width: 1.85rem; height: 1.85rem; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: #6C7284; font-size: 0.7rem; cursor: pointer;
+      transition: background 0.15s, color 0.15s, transform 0.15s;
+      background: transparent; border: none;
+    }
+    .combo-toggle:hover { background: #E2E6F2; color: #181B24; }
+    .combo-wrap.is-open .combo-toggle { transform: translateY(-50%) rotate(180deg); color: #181B24; }
+    .combo-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px);
+      z-index: 60; max-height: 210px; overflow-y: auto;
+      background: #FFFFFF; border: 1px solid #E2E6F2;
+      border-radius: 14px; box-shadow: 0 12px 28px rgba(24,27,36,0.12);
+      padding: 4px; display: none;
+    }
+    .combo-wrap.is-open .combo-menu { display: block; }
+    .combo-option {
+      width: 100%; text-align: left; padding: 8px 11px;
+      border-radius: 10px; font-size: 0.875rem; font-weight: 600;
+      color: #181B24; cursor: pointer; display: block;
+      transition: background 0.12s;
+    }
+    .combo-option:hover, .combo-option:focus { background: #F4F6FB; }
+    .combo-empty {
+      padding: 8px 11px; font-size: 0.75rem; color: #6C7284; font-weight: 500;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-[#1D202B] selection:text-white">
@@ -371,8 +404,11 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-[#6C7284] mb-1">Должность *</label>
-            <input id="empRoleField" type="text" required list="roleOptionsList" autocomplete="off" placeholder="Выберите из списка или введите свою" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
-            <datalist id="roleOptionsList"></datalist>
+            <div class="combo-wrap" data-combo="role">
+              <input id="empRoleField" type="text" required autocomplete="off" placeholder="Выберите из списка или введите свою" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">▼</button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -382,7 +418,11 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-[#6C7284] mb-1">Уточнение участка / цеха</label>
-            <input id="empWorkplaceNoteField" type="text" placeholder="Например: Цех металлоконструкций" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+            <div class="combo-wrap" data-combo="workplaceNote">
+              <input id="empWorkplaceNoteField" type="text" autocomplete="off" placeholder="Выберите или введите участок/цех" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">▼</button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] space-y-2.5">
@@ -394,8 +434,11 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-[#6C7284] mb-1">Адрес проживания</label>
-          <input id="empAddressField" type="text" list="addressOptionsList" autocomplete="off" placeholder="Выберите из списка или введите новый адрес" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
-          <datalist id="addressOptionsList"></datalist>
+          <div class="combo-wrap" data-combo="address">
+            <input id="empAddressField" type="text" autocomplete="off" placeholder="Выберите из списка или введите новый адрес" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">▼</button>
+            <div class="combo-menu"></div>
+          </div>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] space-y-2.5">
           <div class="text-xs font-extrabold uppercase tracking-wider text-[#181B24]">Контакты соц. сетей (прямая ссылка, ник или номер)</div>
@@ -544,8 +587,11 @@
         <input id="invEmpIdField" type="hidden" /><input id="invListTypeField" type="hidden" /><input id="invItemIdField" type="hidden" />
         <div>
           <label class="block text-xs font-bold text-[#6C7284] mb-1">Наименование инвентаря *</label>
-          <input id="invNameField" type="text" required list="invNameOptionsList" autocomplete="off" placeholder="Выберите из списка или введите новое" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
-          <datalist id="invNameOptionsList"></datalist>
+          <div class="combo-wrap" data-combo="invName">
+            <input id="invNameField" type="text" required autocomplete="off" placeholder="Выберите из списка или введите новое" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">▼</button>
+            <div class="combo-menu"></div>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -559,8 +605,11 @@
         </div>
         <div>
           <label id="invMetaLabel" class="block text-xs font-bold text-[#6C7284] mb-1">Примечание / размер</label>
-          <input id="invMetaField" type="text" list="invMetaOptionsList" autocomplete="off" placeholder="Выберите размер/вид или введите вручную" class="w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm focus:outline-none focus:border-[#1D202B]" />
-          <datalist id="invMetaOptionsList"></datalist>
+          <div class="combo-wrap" data-combo="invMeta">
+            <input id="invMetaField" type="text" autocomplete="off" placeholder="Выберите размер/вид или введите вручную" class="combo-input w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm focus:outline-none focus:border-[#1D202B]" />
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">▼</button>
+            <div class="combo-menu"></div>
+          </div>
         </div>
         <div class="flex items-center gap-2.5 pt-1">
           <button id="btnDeleteInventoryItem" type="button" class="hidden px-4 h-11 rounded-full bg-[#FEE2E2] text-[#DC2626] font-bold text-sm hover:opacity-90 transition">Удалить</button>
@@ -1071,6 +1120,7 @@
       if (!Array.isArray(rawState.savedRoles)) rawState.savedRoles = [];
       if (!Array.isArray(rawState.savedAddresses)) rawState.savedAddresses = [];
       if (!Array.isArray(rawState.savedInventoryNames)) rawState.savedInventoryNames = [];
+      if (!Array.isArray(rawState.savedWorkplaceNotes)) rawState.savedWorkplaceNotes = [];
       const mergeUnique = (arr, val) => {
         const clean = (val || '').trim();
         if (!clean) return;
@@ -1080,6 +1130,7 @@
         for (const emp of client.employees || []) {
           mergeUnique(rawState.savedRoles, emp.role);
           mergeUnique(rawState.savedAddresses, emp.address);
+          mergeUnique(rawState.savedWorkplaceNotes, emp.workplaceNote);
           for (const it of emp.purchased || []) mergeUnique(rawState.savedInventoryNames, it.name);
           for (const it of emp.toDeliver || []) mergeUnique(rawState.savedInventoryNames, it.name);
         }
@@ -2199,6 +2250,122 @@
       persistState(); closeModal('modalClient'); renderAll(); showToast('Клиент удалён');
     });
 
+    
+    // === Custom Combobox Controller ===
+    function closeAllCombos(exceptWrap = null) {
+      document.querySelectorAll('.combo-wrap.is-open').forEach(w => {
+        if (w !== exceptWrap) w.classList.remove('is-open');
+      });
+    }
+
+    function getAllWorkplaceNoteSuggestions() {
+      const list = [...(state.data.savedWorkplaceNotes || [])];
+      for (const c of state.data.clients || []) {
+        for (const e of c.employees || []) {
+          if (e.workplaceNote) list.push(e.workplaceNote);
+        }
+      }
+      return list;
+    }
+
+    function getComboItems(type) {
+      if (type === 'role') return getAllRoleSuggestions();
+      if (type === 'address') return getAllAddressSuggestions();
+      if (type === 'workplaceNote') return getAllWorkplaceNoteSuggestions();
+      if (type === 'invName') return getAllInventoryNameSuggestions();
+      if (type === 'invMeta') {
+        const nm = (document.getElementById('invNameField')?.value || '').trim();
+        return getSmartMetaSuggestions(nm).options;
+      }
+      return [];
+    }
+
+    function renderComboMenu(wrap, filterText = '', showAll = false) {
+      const menu = wrap.querySelector('.combo-menu');
+      if (!menu) return;
+      const type = wrap.getAttribute('data-combo');
+      const rawItems = getComboItems(type);
+      const seen = new Set();
+      const unique = [];
+      for (const raw of rawItems || []) {
+        const val = String(raw || '').trim();
+        if (!val) continue;
+        const low = val.toLowerCase();
+        if (seen.has(low)) continue;
+        seen.add(low);
+        unique.push(val);
+      }
+      const q = (showAll ? '' : (filterText || '')).trim().toLowerCase();
+      const filtered = q ? unique.filter(v => v.toLowerCase().includes(q)) : unique;
+      if (filtered.length === 0) {
+        menu.innerHTML = `<div class="combo-empty">Нет совпадений — будет сохранено как новое</div>`;
+      } else {
+        menu.innerHTML = filtered.map(v =>
+          `<button type="button" class="combo-option" data-val="${escapeHtml(v)}">${escapeHtml(v)}</button>`
+        ).join('');
+      }
+    }
+
+    function initComboboxes(root = document) {
+      root.querySelectorAll('.combo-wrap').forEach(wrap => {
+        if (wrap.dataset.comboBound === '1') return;
+        wrap.dataset.comboBound = '1';
+        const input = wrap.querySelector('.combo-input');
+        const toggle = wrap.querySelector('.combo-toggle');
+        const menu = wrap.querySelector('.combo-menu');
+        if (!input || !menu) return;
+
+        input.addEventListener('focus', () => {
+          closeAllCombos(wrap);
+          renderComboMenu(wrap, input.value, true);
+          wrap.classList.add('is-open');
+        });
+        input.addEventListener('input', () => {
+          renderComboMenu(wrap, input.value, false);
+          wrap.classList.add('is-open');
+          if (wrap.getAttribute('data-combo') === 'invName') {
+            updateInventoryMetaSuggestions(input.value);
+          }
+        });
+        if (toggle) {
+          toggle.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = wrap.classList.contains('is-open');
+            closeAllCombos(wrap);
+            if (!isOpen) {
+              renderComboMenu(wrap, input.value, true);
+              wrap.classList.add('is-open');
+              input.focus();
+            } else {
+              wrap.classList.remove('is-open');
+            }
+          });
+        }
+        menu.addEventListener('mousedown', (e) => {
+          const opt = e.target.closest('.combo-option');
+          if (!opt) return;
+          e.preventDefault();
+          const val = opt.getAttribute('data-val') || '';
+          input.value = val;
+          wrap.classList.remove('is-open');
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          if (wrap.getAttribute('data-combo') === 'invName') {
+            updateInventoryMetaSuggestions(val);
+            const metaInput = document.getElementById('invMetaField');
+            const cfg = getSmartMetaSuggestions(val);
+            if (metaInput && /стекл|обув|перчат|краг|куртк|брюк|комбинезон|одежд/i.test(val)) {
+              setTimeout(() => { metaInput.focus(); }, 60);
+            }
+          }
+        });
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.combo-wrap')) closeAllCombos();
+    });
+
     function addUniqueToDict(listKey, value) {
       const clean = (value || '').trim();
       if (!clean) return;
@@ -2335,6 +2502,7 @@
     function openEmployeeModal(empId = null, clientId = null) {
       confirmDeleteEmp = null;
       populateStandardSelects();
+    initComboboxes();
       const clientSel = document.getElementById('empClientSelectField');
       clientSel.innerHTML = (state.data.clients || []).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
       const delBtn = document.getElementById('btnDeleteEmployee');
@@ -2403,6 +2571,7 @@
       if (!name || !role) return;
       addUniqueToDict('savedRoles', role);
       addUniqueToDict('savedAddresses', document.getElementById('empAddressField').value.trim());
+      addUniqueToDict('savedWorkplaceNotes', document.getElementById('empWorkplaceNoteField').value.trim());
       const payload = {
         name, role,
         workplaceNote: document.getElementById('empWorkplaceNoteField').value.trim(),
@@ -2477,7 +2646,7 @@
       if (key === 'role') {
         titleEl.textContent = 'Должность';
         fillDatalist('roleOptionsList', getAllRoleSuggestions());
-        controlWrap.innerHTML = `<input id="sfValInput" type="text" required list="roleOptionsList" autocomplete="off" placeholder="Выберите или введите должность" value="${escapeHtml(emp.role || '')}" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
+        controlWrap.innerHTML = `<div class="combo-wrap" data-combo="role"><input id="sfValInput" type="text" required autocomplete="off" placeholder="Выберите или введите должность" value="${escapeHtml(emp.role || '')}" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" /><button type="button" class="combo-toggle" tabindex="-1">▼</button><div class="combo-menu"></div></div>`; initComboboxes(controlWrap);
       } else if (key === 'workplace') {
         titleEl.textContent = 'Место работы';
         const opts = (state.data.clients || []).map(c => `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
@@ -2490,7 +2659,7 @@
       } else if (key === 'address') {
         titleEl.textContent = 'Адрес проживания';
         fillDatalist('addressOptionsList', getAllAddressSuggestions());
-        controlWrap.innerHTML = `<input id="sfValInput" type="text" list="addressOptionsList" autocomplete="off" value="${escapeHtml(emp.address || '')}" placeholder="Выберите или введите адрес" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
+        controlWrap.innerHTML = `<div class="combo-wrap" data-combo="address"><input id="sfValInput" type="text" autocomplete="off" value="${escapeHtml(emp.address || '')}" placeholder="Выберите или введите адрес" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" /><button type="button" class="combo-toggle" tabindex="-1">▼</button><div class="combo-menu"></div></div>`; initComboboxes(controlWrap);
       } else if (key === 'socials') {
         titleEl.textContent = 'Контакты соц. сетей';
         const s = emp.socials || {};

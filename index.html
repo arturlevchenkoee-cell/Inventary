@@ -371,7 +371,8 @@
           </div>
           <div>
             <label class="block text-xs font-bold text-[#6C7284] mb-1">Должность *</label>
-            <input id="empRoleField" type="text" required placeholder="Например: Сварщик MIG/MAG" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+            <input id="empRoleField" type="text" required list="roleOptionsList" autocomplete="off" placeholder="Выберите из списка или введите свою" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+            <datalist id="roleOptionsList"></datalist>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -393,7 +394,8 @@
         </div>
         <div>
           <label class="block text-xs font-bold text-[#6C7284] mb-1">Адрес проживания</label>
-          <input id="empAddressField" type="text" placeholder="Например: Pärnu, Kaunase pst. 17-1" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+          <input id="empAddressField" type="text" list="addressOptionsList" autocomplete="off" placeholder="Выберите из списка или введите новый адрес" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+          <datalist id="addressOptionsList"></datalist>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] space-y-2.5">
           <div class="text-xs font-extrabold uppercase tracking-wider text-[#181B24]">Контакты соц. сетей (прямая ссылка, ник или номер)</div>
@@ -542,7 +544,8 @@
         <input id="invEmpIdField" type="hidden" /><input id="invListTypeField" type="hidden" /><input id="invItemIdField" type="hidden" />
         <div>
           <label class="block text-xs font-bold text-[#6C7284] mb-1">Наименование инвентаря *</label>
-          <input id="invNameField" type="text" required placeholder="Например: Ботинки защитные S3, Сварочные краги" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
+          <input id="invNameField" type="text" required list="invNameOptionsList" autocomplete="off" placeholder="Выберите из списка или введите новое" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
+          <datalist id="invNameOptionsList"></datalist>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -555,8 +558,9 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-bold text-[#6C7284] mb-1">Примечание / размер</label>
-          <input id="invMetaField" type="text" placeholder="Например: Утеплённая, Размер L" class="w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm" />
+          <label id="invMetaLabel" class="block text-xs font-bold text-[#6C7284] mb-1">Примечание / размер</label>
+          <input id="invMetaField" type="text" list="invMetaOptionsList" autocomplete="off" placeholder="Выберите размер/вид или введите вручную" class="w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm focus:outline-none focus:border-[#1D202B]" />
+          <datalist id="invMetaOptionsList"></datalist>
         </div>
         <div class="flex items-center gap-2.5 pt-1">
           <button id="btnDeleteInventoryItem" type="button" class="hidden px-4 h-11 rounded-full bg-[#FEE2E2] text-[#DC2626] font-bold text-sm hover:opacity-90 transition">Удалить</button>
@@ -936,6 +940,20 @@
 
       return {
         customFieldDefs: [],
+        savedRoles: ['Сварщик MIG/MAG', 'Слесарь-сборщик', 'Маляр по металлу', 'Сварщик-сборщик'],
+        savedAddresses: ['Pärnu, Kaunase pst. 17-1', 'Pärnu, Mai 24-12', 'Paide, Aiavilja 9-20', 'Märjamaa, Pärnu mnt 44'],
+        savedInventoryNames: [
+          'Ботинки защитные S3',
+          'Куртка рабочая',
+          'Брюки рабочие',
+          'Комбинезон рабочий',
+          'Сварочное стекло',
+          'Перчатки',
+          'Сварочные краги',
+          'Защитные очки закрытые',
+          'Респиратор 3M 6200',
+          'Костюм сварщика брезент/спилок'
+        ],
         clients: [
           {
             id: 'client_fesma',
@@ -1048,6 +1066,22 @@
               if (!item.monthKey) item.monthKey = curMonth;
             }
           }
+        }
+      }
+      if (!Array.isArray(rawState.savedRoles)) rawState.savedRoles = [];
+      if (!Array.isArray(rawState.savedAddresses)) rawState.savedAddresses = [];
+      if (!Array.isArray(rawState.savedInventoryNames)) rawState.savedInventoryNames = [];
+      const mergeUnique = (arr, val) => {
+        const clean = (val || '').trim();
+        if (!clean) return;
+        if (!arr.some(x => x.toLowerCase() === clean.toLowerCase())) arr.push(clean);
+      };
+      for (const client of rawState.clients) {
+        for (const emp of client.employees || []) {
+          mergeUnique(rawState.savedRoles, emp.role);
+          mergeUnique(rawState.savedAddresses, emp.address);
+          for (const it of emp.purchased || []) mergeUnique(rawState.savedInventoryNames, it.name);
+          for (const it of emp.toDeliver || []) mergeUnique(rawState.savedInventoryNames, it.name);
         }
       }
       return rawState;
@@ -2165,6 +2199,120 @@
       persistState(); closeModal('modalClient'); renderAll(); showToast('Клиент удалён');
     });
 
+    function addUniqueToDict(listKey, value) {
+      const clean = (value || '').trim();
+      if (!clean) return;
+      if (!Array.isArray(state.data[listKey])) state.data[listKey] = [];
+      if (!state.data[listKey].some(x => String(x).trim().toLowerCase() === clean.toLowerCase())) {
+        state.data[listKey].push(clean);
+      }
+    }
+
+    function fillDatalist(datalistId, items) {
+      const el = document.getElementById(datalistId);
+      if (!el) return;
+      const seen = new Set();
+      const opts = [];
+      for (const raw of items || []) {
+        const val = (raw || '').trim();
+        if (!val) continue;
+        const low = val.toLowerCase();
+        if (seen.has(low)) continue;
+        seen.add(low);
+        opts.push(`<option value="${escapeHtml(val)}"></option>`);
+      }
+      el.innerHTML = opts.join('');
+    }
+
+    function getAllRoleSuggestions() {
+      const list = [...(state.data.savedRoles || [])];
+      for (const c of state.data.clients || []) {
+        for (const e of c.employees || []) {
+          if (e.role) list.push(e.role);
+        }
+      }
+      return list;
+    }
+
+    function getAllAddressSuggestions() {
+      const list = [...(state.data.savedAddresses || [])];
+      for (const c of state.data.clients || []) {
+        for (const e of c.employees || []) {
+          if (e.address) list.push(e.address);
+        }
+      }
+      return list;
+    }
+
+    function getAllInventoryNameSuggestions() {
+      const defaults = [
+        'Ботинки защитные S3', 'Куртка рабочая', 'Брюки рабочие',
+        'Комбинезон рабочий', 'Сварочное стекло', 'Перчатки',
+        'Сварочные краги', 'Защитные очки закрытые', 'Респиратор 3M 6200'
+      ];
+      const list = [...defaults, ...(state.data.savedInventoryNames || [])];
+      for (const c of state.data.clients || []) {
+        for (const e of c.employees || []) {
+          for (const it of e.purchased || []) if (it.name) list.push(it.name);
+          for (const it of e.toDeliver || []) if (it.name) list.push(it.name);
+        }
+      }
+      return list;
+    }
+
+    function getSmartMetaSuggestions(itemName) {
+      const n = (itemName || '').toLowerCase();
+      if (/стекл|glass|линз|щиток/.test(n)) {
+        return {
+          label: 'Вид / размер стекла',
+          placeholder: 'Например: 100, 9100, Large, Прозрачное',
+          options: ['100', '9100', 'Large', 'Внутреннее 100', 'Внешнее 100', 'Внутреннее 9100', 'Внешнее 9100', 'Прозрачное', 'Тёмное', 'DIN 10', 'DIN 11', 'DIN 12']
+        };
+      }
+      if (/обув|ботин|сапог|кроссов|shoe|boot/.test(n)) {
+        return {
+          label: 'Размер обуви',
+          placeholder: 'Выберите размер (36–48) или введите примечание',
+          options: [...SHOE_SIZES]
+        };
+      }
+      if (/краг|свар.*перчат/.test(n)) {
+        return {
+          label: 'Размер сварочных перчаток',
+          placeholder: 'Выберите размер (8–12)',
+          options: [...WELDING_GLOVE_SIZES]
+        };
+      }
+      if (/перчат|рукавиц|glove/.test(n)) {
+        return {
+          label: 'Размер перчаток',
+          placeholder: 'Выберите размер (7–12)',
+          options: [...GLOVE_SIZES]
+        };
+      }
+      if (/куртк|жилет|кофт|футболк|рубашк|брюк|штан|комбинезон|костюм|одежд|jacket|pants|overall/.test(n)) {
+        return {
+          label: 'Размер одежды',
+          placeholder: 'Выберите размер (44 XS – 62 6XL)',
+          options: [...CLOTHING_SIZES, 'Утеплённая', 'Летняя']
+        };
+      }
+      return {
+        label: 'Примечание / размер',
+        placeholder: 'Например: Утеплённая, Размер L, Комплект',
+        options: ['Комплект', 'Срочно', 'Утеплённая', 'Летняя', ...CLOTHING_SIZES, ...SHOE_SIZES, ...WELDING_GLASS_SIZES]
+      };
+    }
+
+    function updateInventoryMetaSuggestions(itemName) {
+      const cfg = getSmartMetaSuggestions(itemName);
+      const lbl = document.getElementById('invMetaLabel');
+      const inp = document.getElementById('invMetaField');
+      if (lbl) lbl.textContent = cfg.label;
+      if (inp) inp.placeholder = cfg.placeholder;
+      fillDatalist('invMetaOptionsList', cfg.options);
+    }
+
     function populateStandardSelects() {
       document.getElementById('empShoeSizeField').innerHTML = `<option value="">— Не выбрано —</option>` + SHOE_SIZES.map(s => `<option value="${s}">${s}</option>`).join('');
       document.getElementById('empUpperClothesField').innerHTML = `<option value="">— Не выбрано —</option>` + CLOTHING_SIZES.map(s => `<option value="${s}">${s}</option>`).join('');
@@ -2223,6 +2371,8 @@
         state.draftCustomValues = {};
         delBtn.classList.add('hidden');
       }
+      fillDatalist('roleOptionsList', getAllRoleSuggestions());
+      fillDatalist('addressOptionsList', getAllAddressSuggestions());
       renderDraftPhones(); renderModalCustomFields(empId); openModal('modalEmployee');
     }
 
@@ -2251,6 +2401,8 @@
       const name = document.getElementById('empNameField').value.trim();
       const role = document.getElementById('empRoleField').value.trim();
       if (!name || !role) return;
+      addUniqueToDict('savedRoles', role);
+      addUniqueToDict('savedAddresses', document.getElementById('empAddressField').value.trim());
       const payload = {
         name, role,
         workplaceNote: document.getElementById('empWorkplaceNoteField').value.trim(),
@@ -2324,7 +2476,8 @@
 
       if (key === 'role') {
         titleEl.textContent = 'Должность';
-        controlWrap.innerHTML = `<input id="sfValInput" type="text" required value="${escapeHtml(emp.role || '')}" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
+        fillDatalist('roleOptionsList', getAllRoleSuggestions());
+        controlWrap.innerHTML = `<input id="sfValInput" type="text" required list="roleOptionsList" autocomplete="off" placeholder="Выберите или введите должность" value="${escapeHtml(emp.role || '')}" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
       } else if (key === 'workplace') {
         titleEl.textContent = 'Место работы';
         const opts = (state.data.clients || []).map(c => `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
@@ -2336,7 +2489,8 @@
         controlWrap.innerHTML = `<input id="sfValInput" type="tel" required value="${escapeHtml(phones[extraIdx] || '')}" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
       } else if (key === 'address') {
         titleEl.textContent = 'Адрес проживания';
-        controlWrap.innerHTML = `<input id="sfValInput" type="text" value="${escapeHtml(emp.address || '')}" placeholder="Pärnu, Kaunase pst. 17-1" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
+        fillDatalist('addressOptionsList', getAllAddressSuggestions());
+        controlWrap.innerHTML = `<input id="sfValInput" type="text" list="addressOptionsList" autocomplete="off" value="${escapeHtml(emp.address || '')}" placeholder="Выберите или введите адрес" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" />`;
       } else if (key === 'socials') {
         titleEl.textContent = 'Контакты соц. сетей';
         const s = emp.socials || {};
@@ -2410,7 +2564,7 @@
       const key = document.getElementById('sfKey').value;
       const { client, emp } = findEmployee(empId);
       if (!emp) return;
-      if (key === 'role') { const val = document.getElementById('sfValInput').value.trim(); if (val) emp.role = val; }
+      if (key === 'role') { const val = document.getElementById('sfValInput').value.trim(); if (val) { emp.role = val; addUniqueToDict('savedRoles', val); } }
       else if (key === 'workplace') {
         const newClientId = document.getElementById('sfWorkplaceClient').value;
         emp.workplaceNote = document.getElementById('sfValInput').value.trim();
@@ -2425,7 +2579,7 @@
         if (Array.isArray(emp.phones) && singleFieldPhoneIdx !== null) {
           if (val) emp.phones[singleFieldPhoneIdx] = val; else emp.phones.splice(singleFieldPhoneIdx, 1);
         }
-      } else if (key === 'address') emp.address = document.getElementById('sfValInput').value.trim();
+      } else if (key === 'address') { const val = document.getElementById('sfValInput').value.trim(); emp.address = val; addUniqueToDict('savedAddresses', val); }
       else if (key === 'socials') emp.socials = { viber: document.getElementById('sfViber').value.trim(), whatsapp: document.getElementById('sfWhatsapp').value.trim(), telegram: document.getElementById('sfTelegram').value.trim() };
       else if (key.startsWith('custom:')) {
         const cfId = key.slice(7);
@@ -2572,8 +2726,14 @@
         populateMonthSelect(getCurrentMonthKey());
         delBtn.classList.add('hidden');
       }
+      fillDatalist('invNameOptionsList', getAllInventoryNameSuggestions());
+      updateInventoryMetaSuggestions(document.getElementById('invNameField').value);
       openModal('modalInventory');
     }
+
+    document.getElementById('invNameField').addEventListener('input', function () {
+      updateInventoryMetaSuggestions(this.value);
+    });
 
     document.getElementById('formInventory').addEventListener('submit', e => {
       e.preventDefault();
@@ -2586,6 +2746,7 @@
       const monthKey = document.getElementById('invIssuedMonthField').value || getCurrentMonthKey();
       const { emp } = findEmployee(empId);
       if (!emp || !name) return;
+      addUniqueToDict('savedInventoryNames', name);
       if (!Array.isArray(emp[listType])) emp[listType] = [];
       if (itemId) {
         const item = emp[listType].find(i => i.id === itemId);

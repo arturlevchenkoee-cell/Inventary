@@ -295,13 +295,14 @@
     }
     .combo-option-row.is-holding .combo-option { background: #FEE2E2; color: #991B1B; }
     .combo-del-btn {
-      display: none; flex: 0 0 auto; padding: 5px 10px; border-radius: 8px;
-      background: #DC2626; color: #FFFFFF; font-size: 0.72rem; font-weight: 800;
-      border: none; cursor: pointer; transition: background 0.12s, transform 0.1s;
+      display: inline-flex; align-items: center; justify-content: center;
+      flex: 0 0 auto; width: 26px; height: 26px; margin-right: 4px;
+      border-radius: 8px; background: #FEE2E2; color: #DC2626;
+      font-size: 0.78rem; font-weight: 900; line-height: 1;
+      border: none; cursor: pointer; transition: background 0.12s, color 0.12s, transform 0.1s;
     }
-    .combo-del-btn:hover { background: #B91C1C; }
-    .combo-del-btn:active { transform: scale(0.95); }
-    .combo-option-row.is-delete-ready .combo-del-btn { display: inline-flex; align-items: center; }
+    .combo-del-btn:hover { background: #DC2626; color: #FFFFFF; }
+    .combo-del-btn:active { transform: scale(0.9); }
     .combo-option:hover, .combo-option:focus { background: #F4F6FB; }
     .combo-option.is-active { background: #EEF2FF; color: #1D4ED8; }
     .combo-option mark {
@@ -2460,7 +2461,7 @@
         const canDelete = type !== 'invMeta';
         menu.innerHTML = filtered.map(v => {
           const isCur = curLow && normalizeSuggestionKey(v) === curLow ? ' is-active' : '';
-          return `<div class="combo-option-row" data-val="${escapeHtml(v)}"><button type="button" class="combo-option${isCur}" data-val="${escapeHtml(v)}">${highlightComboMatch(v, q)}</button>${canDelete ? `<button type="button" class="combo-del-btn" data-del-val="${escapeHtml(v)}">Удалить</button>` : ''}</div>`;
+          return `<div class="combo-option-row" data-val="${escapeHtml(v)}"><button type="button" class="combo-option${isCur}" data-val="${escapeHtml(v)}">${highlightComboMatch(v, q)}</button>${canDelete ? `<button type="button" class="combo-del-btn" data-del-val="${escapeHtml(v)}" title="Удалить из списка" aria-label="Удалить ${escapeHtml(v)}">✕</button>` : ''}</div>`;
         }).join('');
       }
     }
@@ -2538,7 +2539,7 @@
             const val = delBtn.getAttribute('data-del-val') || '';
             const comboType = wrap.getAttribute('data-combo');
             deleteSuggestionItem(comboType, val);
-            renderComboMenu(wrap, input.value, false);
+            renderComboMenu(wrap, input.value, true);
             return;
           }
           const row = e.target.closest('.combo-option-row');

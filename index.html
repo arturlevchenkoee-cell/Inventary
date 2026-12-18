@@ -607,7 +607,7 @@
   <main id="appContainer" class="max-w-5xl mx-auto px-4 sm:px-6 pt-4 pb-14"></main>
 
   
-  <div id="tileDeleteBackdrop" onclick="closeTileDeleteMenu()" class="fixed inset-0 z-80 hidden"></div>
+  <div id="tileDeleteBackdrop" onclick="closeTileDeleteMenu()" class="fixed inset-0 z-[80] hidden"></div>
   <div id="tileDeletePopover" class="tile-delete-popover hidden" role="menu">
     <div id="tileDeletePopoverTitle" class="tile-delete-popover-title">Плитка</div>
     <button type="button" id="tileDeletePopoverBtn" class="tile-delete-popover-btn" role="menuitem">
@@ -905,7 +905,7 @@
             <div id="invInlinePickerGrid" class="inv-picker-grid-2col max-h-64 overflow-y-auto pr-0.5" style="-webkit-overflow-scrolling: touch;"></div>
             <div id="invCustomNameWrap" class="hidden mt-3 pt-3 border-t border-[#ECEEF7]">
               <label class="block text-[11px] font-bold text-[#6C7284] mb-1">Своё наименование</label>
-              <input id="invNameField" type="text" required autocomplete="off" placeholder="Введите своё наименование..." class="w-full h-11 px-3.5 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
+              <input id="invNameField" type="text" autocomplete="off" placeholder="Введите своё наименование..." class="w-full h-11 px-3.5 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
             </div>
           </div>
         </div>
@@ -3699,22 +3699,7 @@
 
     function selectInventoryFromPicker(val) {
       closeModal('modalInventoryPicker');
-      const input = document.getElementById('invNameField');
-      if (!input) return;
-      if (val === '__custom__') {
-        input.value = '';
-        const wrap = input.closest('.combo-wrap');
-        if (wrap) wrap.dataset.allowCustomTyping = '1';
-        setTimeout(() => input.focus(), 60);
-        return;
-      }
-      input.value = val;
-      input.dispatchEvent(new Event('input', { bubbles: true }));
-      updateInventoryMetaSuggestions(val);
-      const metaInput = document.getElementById('invMetaField');
-      if (metaInput && /стекл|обув|перчат|краг|куртк|брюк|комбинезон|одежд/i.test(val)) {
-        setTimeout(() => metaInput.focus(), 60);
-      }
+      selectInventoryFromInlinePicker(val);
     }
 
     document.getElementById('invPickerSearch')?.addEventListener('input', function () {
@@ -3766,7 +3751,7 @@
       updateInventoryMetaSuggestions(curName);
       openModal('modalInventory');
       if (!itemId) {
-        openInventoryPicker('');
+        toggleInvDropdown(true);
       }
     }
 
@@ -3876,6 +3861,11 @@
       const listType = document.getElementById('invListTypeField').value;
       const itemId = document.getElementById('invItemIdField').value;
       const name = document.getElementById('invNameField').value.trim();
+      if (!name) {
+        toggleInvDropdown(true);
+        showToast('Выберите инвентарь или нажмите «Прочее / Своё»');
+        return;
+      }
       const qty = Math.max(1, parseInt(document.getElementById('invQtyField').value, 10) || 1);
       const meta = document.getElementById('invMetaField').value.trim();
       const monthKey = document.getElementById('invIssuedMonthField').value || getCurrentMonthKey();

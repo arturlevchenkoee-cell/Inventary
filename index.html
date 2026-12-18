@@ -461,6 +461,75 @@
       transition: none;
     }
 
+
+    /* Visual Inventory Dropdown Card (matches uploaded screenshot) */
+    .inv-picker-selected-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #F4F6FB;
+      border: 1.5px solid #E2E6F2;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .inv-picker-selected-bar:hover {
+      background: #FFFFFF;
+      border-color: #BFC6DC;
+    }
+    .inv-picker-dropdown {
+      margin-top: 8px;
+      background: #FFFFFF;
+      border: 1px solid #E2E6F2;
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 12px 28px rgba(24, 27, 36, 0.08);
+    }
+    .inv-picker-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #6C7284;
+      margin-bottom: 8px;
+    }
+    .inv-picker-grid-2col {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (min-width: 640px) {
+      .inv-picker-grid-2col {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .inv-picker-tile {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: #F8F9FD;
+      border: 1.5px solid #E6EAF4;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.12s ease, background-color 0.12s ease, box-shadow 0.12s ease;
+    }
+    .inv-picker-tile:hover {
+      background: #FFFFFF;
+      border-color: #CBD2E6;
+      box-shadow: 0 4px 12px rgba(24, 27, 36, 0.06);
+    }
+    .inv-picker-tile:active {
+      transform: scale(0.97);
+    }
+    .inv-picker-tile.is-selected {
+      background: #EEF2FF;
+      border-color: #1D202B;
+      box-shadow: 0 0 0 1px #1D202B;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-[#1D202B] selection:text-white">
@@ -757,13 +826,31 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-bold text-[#6C7284]">Наименование инвентаря *</label>
-            <span class="text-[11px] font-semibold text-[#6C7284]">Выберите плитку или введите своё</span>
+            <button type="button" id="btnToggleInvDropdown" onclick="toggleInvDropdown()" class="text-[11px] font-bold text-[#1D202B] hover:underline">Свернуть / Выбрать</button>
           </div>
-          <div id="invInlinePickerGrid" class="inv-picker-grid max-h-56 overflow-y-auto pr-0.5 mb-2.5" style="-webkit-overflow-scrolling: touch;"></div>
-          <div class="combo-wrap" data-combo="invName">
-            <input id="invNameField" type="text" required autocomplete="off" placeholder="Или введите своё наименование..." class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
-            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть сетку выбора"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
-            <div class="combo-menu"></div>
+          <button type="button" id="invSelectedTrigger" onclick="toggleInvDropdown()" class="inv-picker-selected-bar">
+            <div class="flex items-center gap-3 min-w-0">
+              <div id="invSelectedIcon" class="inv-picker-icon"></div>
+              <div class="min-w-0 text-left">
+                <div id="invSelectedTitle" class="text-sm font-extrabold text-[#181B24] truncate">Выберите инвентарь...</div>
+                <div id="invSelectedSub" class="text-[11px] font-semibold text-[#6C7284] truncate">Нажмите, чтобы открыть меню выбора</div>
+              </div>
+            </div>
+            <span id="invDropdownChevron" class="text-sm font-black text-[#181B24] shrink-0 transition-transform">▾</span>
+          </button>
+
+          <div id="invDropdownPanel" class="inv-picker-dropdown hidden">
+            <div class="relative mb-3">
+              <svg class="w-4 h-4 text-[#6C7284] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="invDropdownSearch" type="search" placeholder="Поиск инвентаря..." oninput="renderInlineInventoryPicker(document.getElementById('invNameField').value)" class="w-full h-10 pl-9 pr-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+            </div>
+            <div class="text-xs font-extrabold text-[#181B24] mb-1">Выберите инвентарь или экипировку</div>
+            <div class="inv-picker-section-title">Популярное</div>
+            <div id="invInlinePickerGrid" class="inv-picker-grid-2col max-h-64 overflow-y-auto pr-0.5" style="-webkit-overflow-scrolling: touch;"></div>
+            <div id="invCustomNameWrap" class="hidden mt-3 pt-3 border-t border-[#ECEEF7]">
+              <label class="block text-[11px] font-bold text-[#6C7284] mb-1">Своё наименование</label>
+              <input id="invNameField" type="text" required autocomplete="off" placeholder="Введите своё наименование..." class="w-full h-11 px-3.5 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
+            </div>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -3436,14 +3523,68 @@
         delBtn.classList.add('hidden');
       }
       fillDatalist('invNameOptionsList', getAllInventoryNameSuggestions());
-      renderInlineInventoryPicker(document.getElementById('invNameField').value);
-      updateInventoryMetaSuggestions(document.getElementById('invNameField').value);
+      const curName = document.getElementById('invNameField').value;
+      updateInvSelectedBar(curName);
+      const customWrap = document.getElementById('invCustomNameWrap');
+      if (customWrap) {
+        const isPreset = curName && INVENTORY_PICKER_ITEMS.some(it => it.value.toLowerCase() === curName.toLowerCase());
+        if (curName && !isPreset) customWrap.classList.remove('hidden');
+        else customWrap.classList.add('hidden');
+      }
+      const searchInp = document.getElementById('invDropdownSearch');
+      if (searchInp) searchInp.value = '';
+      toggleInvDropdown(false);
+      updateInventoryMetaSuggestions(curName);
       openModal('modalInventory');
+      if (!itemId) {
+        openInventoryPicker('');
+      }
+    }
+
+    function toggleInvDropdown(forceState = null) {
+      const panel = document.getElementById('invDropdownPanel');
+      const chev = document.getElementById('invDropdownChevron');
+      if (!panel) return;
+      const shouldOpen = forceState !== null ? forceState : panel.classList.contains('hidden');
+      if (shouldOpen) {
+        panel.classList.remove('hidden');
+        if (chev) chev.style.transform = 'rotate(180deg)';
+        renderInlineInventoryPicker(document.getElementById('invNameField')?.value || '');
+      } else {
+        panel.classList.add('hidden');
+        if (chev) chev.style.transform = 'rotate(0deg)';
+      }
+    }
+
+    function updateInvSelectedBar(val) {
+      const titleEl = document.getElementById('invSelectedTitle');
+      const subEl = document.getElementById('invSelectedSub');
+      const iconEl = document.getElementById('invSelectedIcon');
+      if (!titleEl || !subEl || !iconEl) return;
+      const clean = (val || '').trim();
+      if (!clean) {
+        titleEl.textContent = 'Выберите инвентарь...';
+        subEl.textContent = 'Нажмите, чтобы открыть меню выбора';
+        iconEl.innerHTML = '<span class="text-lg font-bold text-[#6C7284]">+</span>';
+        return;
+      }
+      const found = INVENTORY_PICKER_ITEMS.find(it => it.value.toLowerCase() === clean.toLowerCase());
+      if (found) {
+        titleEl.textContent = found.title;
+        subEl.textContent = found.sub;
+        iconEl.innerHTML = getStudioEquipmentArtworkSVG(found.art);
+      } else {
+        const meta = resolveEquipmentSearchMeta(clean);
+        titleEl.textContent = clean;
+        subEl.textContent = 'Своё наименование';
+        iconEl.innerHTML = getStudioEquipmentArtworkSVG(meta.fallback);
+      }
     }
 
     function renderInlineInventoryPicker(currentValue = '') {
       const grid = document.getElementById('invInlinePickerGrid');
       if (!grid) return;
+      const q = (document.getElementById('invDropdownSearch')?.value || '').trim().toLowerCase();
       const curLow = (currentValue || '').trim().toLowerCase();
       const seen = new Set(INVENTORY_PICKER_ITEMS.map(it => it.value.toLowerCase()));
       const allItems = [...INVENTORY_PICKER_ITEMS];
@@ -3455,24 +3596,27 @@
         const meta = resolveEquipmentSearchMeta(clean);
         allItems.push({ value: clean, title: clean, sub: 'Из списка', art: meta.fallback });
       }
-      const cardsHtml = allItems.map(it => {
+      const filtered = q
+        ? allItems.filter(it => it.title.toLowerCase().includes(q) || it.sub.toLowerCase().includes(q) || it.value.toLowerCase().includes(q))
+        : allItems;
+      const cardsHtml = filtered.map(it => {
         const active = curLow && it.value.toLowerCase() === curLow ? ' is-selected' : '';
         return `
-          <button type="button" class="inv-picker-card${active}" onclick="selectInventoryFromInlinePicker(${JSON.stringify(it.value).replace(/"/g, '&quot;')})">
+          <button type="button" class="inv-picker-tile${active}" onclick="selectInventoryFromInlinePicker(${JSON.stringify(it.value).replace(/"/g, '&quot;')})">
             <div class="inv-picker-icon">${getStudioEquipmentArtworkSVG(it.art)}</div>
-            <div class="inv-picker-card-text">
-              <div class="inv-picker-card-title">${escapeHtml(it.title)}</div>
-              <div class="inv-picker-card-sub">${escapeHtml(it.sub)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs sm:text-sm font-extrabold text-[#181B24] leading-tight truncate">${escapeHtml(it.title)}</div>
+              <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">${escapeHtml(it.sub)}</div>
             </div>
           </button>
         `;
       }).join('');
       const otherCard = `
-        <button type="button" class="inv-picker-card" onclick="selectInventoryFromInlinePicker('__custom__')">
-          <div class="inv-picker-icon text-2xl font-bold text-[#181B24]">+</div>
-          <div class="inv-picker-card-text">
-            <div class="inv-picker-card-title">Прочее / Своё</div>
-            <div class="inv-picker-card-sub">Ввести вручную</div>
+        <button type="button" class="inv-picker-tile" onclick="selectInventoryFromInlinePicker('__custom__')">
+          <div class="inv-picker-icon text-xl font-bold text-[#181B24]">+</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs sm:text-sm font-extrabold text-[#181B24] leading-tight truncate">Прочее / Своё</div>
+            <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">Добавить своё</div>
           </div>
         </button>
       `;
@@ -3481,25 +3625,26 @@
 
     function selectInventoryFromInlinePicker(val) {
       const input = document.getElementById('invNameField');
+      const customWrap = document.getElementById('invCustomNameWrap');
       if (!input) return;
       if (val === '__custom__') {
         input.value = '';
-        const wrap = input.closest('.combo-wrap');
-        if (wrap) wrap.dataset.allowCustomTyping = '1';
+        if (customWrap) customWrap.classList.remove('hidden');
+        updateInvSelectedBar('');
         renderInlineInventoryPicker('');
         setTimeout(() => input.focus(), 50);
         return;
       }
       input.value = val;
+      if (customWrap) customWrap.classList.add('hidden');
+      updateInvSelectedBar(val);
       renderInlineInventoryPicker(val);
       updateInventoryMetaSuggestions(val);
-      const metaInput = document.getElementById('invMetaField');
-      if (metaInput && /стекл|обув|перчат|краг|куртк|брюк|комбинезон|одежд/i.test(val)) {
-        setTimeout(() => metaInput.focus(), 60);
-      }
+      toggleInvDropdown(false);
     }
 
     document.getElementById('invNameField').addEventListener('input', function () {
+      updateInvSelectedBar(this.value);
       renderInlineInventoryPicker(this.value);
       updateInventoryMetaSuggestions(this.value);
     });

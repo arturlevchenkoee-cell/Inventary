@@ -267,9 +267,9 @@
       position: absolute; right: 0.35rem; top: 50%; transform: translateY(-50%);
       width: 1.9rem; height: 1.9rem; border-radius: 9999px;
       display: flex; align-items: center; justify-content: center;
-      color: #6C7284; font-size: 0.95rem; font-weight: 700; line-height: 1; cursor: pointer;
+      color: #4A5164; cursor: pointer; z-index: 2;
       transition: background 0.15s, color 0.15s;
-      background: transparent; border: none;
+      background: transparent; border: none; padding: 0;
     }
     .combo-toggle:hover { background: #E2E6F2; color: #181B24; }
     .combo-wrap.is-open .combo-toggle { background: #E2E6F2; color: #181B24; }
@@ -425,7 +425,7 @@
             <label class="block text-xs font-bold text-[#6C7284] mb-1">Должность *</label>
             <div class="combo-wrap" data-combo="role">
               <input id="empRoleField" type="text" required autocomplete="off" placeholder="Выберите из списка или введите свою" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
-              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">↕</button>
+              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
               <div class="combo-menu"></div>
             </div>
           </div>
@@ -439,7 +439,7 @@
             <label class="block text-xs font-bold text-[#6C7284] mb-1">Уточнение участка / цеха</label>
             <div class="combo-wrap" data-combo="workplaceNote">
               <input id="empWorkplaceNoteField" type="text" autocomplete="off" placeholder="Выберите или введите участок/цех" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
-              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">↕</button>
+              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
               <div class="combo-menu"></div>
             </div>
           </div>
@@ -455,7 +455,7 @@
           <label class="block text-xs font-bold text-[#6C7284] mb-1">Адрес проживания</label>
           <div class="combo-wrap" data-combo="address">
             <input id="empAddressField" type="text" autocomplete="off" placeholder="Выберите из списка или введите новый адрес" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
-            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">↕</button>
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
             <div class="combo-menu"></div>
           </div>
         </div>
@@ -608,7 +608,7 @@
           <label class="block text-xs font-bold text-[#6C7284] mb-1">Наименование инвентаря *</label>
           <div class="combo-wrap" data-combo="invName">
             <input id="invNameField" type="text" required autocomplete="off" placeholder="Выберите из списка или введите новое" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
-            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">↕</button>
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
             <div class="combo-menu"></div>
           </div>
         </div>
@@ -626,7 +626,7 @@
           <label id="invMetaLabel" class="block text-xs font-bold text-[#6C7284] mb-1">Примечание / размер</label>
           <div class="combo-wrap" data-combo="invMeta">
             <input id="invMetaField" type="text" autocomplete="off" placeholder="Выберите размер/вид или введите вручную" class="combo-input w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm focus:outline-none focus:border-[#1D202B]" />
-            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список">↕</button>
+            <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
             <div class="combo-menu"></div>
           </div>
         </div>
@@ -2729,7 +2729,7 @@
       if (key === 'role') {
         titleEl.textContent = 'Должность';
         fillDatalist('roleOptionsList', getAllRoleSuggestions());
-        controlWrap.innerHTML = `<div class="combo-wrap" data-combo="role"><input id="sfValInput" type="text" required autocomplete="off" placeholder="Выберите или введите должность" value="${escapeHtml(emp.role || '')}" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" /><button type="button" class="combo-toggle" tabindex="-1">↕</button><div class="combo-menu"></div></div>`; initComboboxes(controlWrap);
+        controlWrap.innerHTML = `<div class="combo-wrap" data-combo="role"><input id="sfValInput" type="text" required autocomplete="off" placeholder="Выберите или введите должность" value="${escapeHtml(emp.role || '')}" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" /><button type="button" class="combo-toggle" tabindex="-1"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button><div class="combo-menu"></div></div>`; initComboboxes(controlWrap);
       } else if (key === 'workplace') {
         titleEl.textContent = 'Место работы';
         const opts = (state.data.clients || []).map(c => `<option value="${c.id}" ${c.id === client.id ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('');
@@ -2742,7 +2742,7 @@
       } else if (key === 'address') {
         titleEl.textContent = 'Адрес проживания';
         fillDatalist('addressOptionsList', getAllAddressSuggestions());
-        controlWrap.innerHTML = `<div class="combo-wrap" data-combo="address"><input id="sfValInput" type="text" autocomplete="off" value="${escapeHtml(emp.address || '')}" placeholder="Выберите или введите адрес" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" /><button type="button" class="combo-toggle" tabindex="-1">↕</button><div class="combo-menu"></div></div>`; initComboboxes(controlWrap);
+        controlWrap.innerHTML = `<div class="combo-wrap" data-combo="address"><input id="sfValInput" type="text" autocomplete="off" value="${escapeHtml(emp.address || '')}" placeholder="Выберите или введите адрес" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold" /><button type="button" class="combo-toggle" tabindex="-1"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button><div class="combo-menu"></div></div>`; initComboboxes(controlWrap);
       } else if (key === 'socials') {
         titleEl.textContent = 'Контакты соц. сетей';
         const s = emp.socials || {};

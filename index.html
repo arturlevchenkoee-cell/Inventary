@@ -327,6 +327,59 @@
     .combo-chip:hover { background: #E2E6F2; border-color: #CBD2E4; color: #181B24; }
     .combo-chip.is-selected { background: #181B24; border-color: #181B24; color: #FFFFFF; }
 
+  
+    /* Swipe-to-Delete Cards */
+    .swipe-row {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-card);
+      touch-action: pan-y;
+    }
+    .swipe-row-urgent {
+      border-radius: var(--radius-card);
+    }
+    .swipe-action-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: 96px;
+      display: flex;
+      align-items: stretch;
+      justify-content: flex-end;
+      background: #DC2626;
+      border-radius: var(--radius-card);
+      z-index: 1;
+    }
+    .swipe-delete-btn {
+      width: 96px;
+      height: 100%;
+      border: none;
+      background: #DC2626;
+      color: #FFFFFF;
+      font-size: 0.85rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+      padding: 0 8px;
+    }
+    .swipe-delete-btn:hover { background: #B91C1C; }
+    .swipe-delete-btn:active { background: #991B1B; }
+    .swipe-content {
+      position: relative;
+      z-index: 2;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .swipe-row.is-swiping .swipe-content {
+      transition: none;
+    }
+
   </style>
 </head>
 <body class="antialiased selection:bg-[#1D202B] selection:text-white">
@@ -1570,10 +1623,17 @@
               }, 0);
 
               return `
-                <div
-                  onclick="goEmployeesView('${client.id}')"
-                  class="hv-card hv-card-hover relative overflow-hidden cursor-pointer active:scale-[0.99]"
-                >
+                <div class="swipe-row" data-swipe-type="client" data-swipe-id="${client.id}">
+                  <div class="swipe-action-bg">
+                    <button type="button" class="swipe-delete-btn" onclick="event.stopPropagation(); deleteClientBySwipe('${client.id}')">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                      <span>Удалить</span>
+                    </button>
+                  </div>
+                  <div
+                    onclick="handleSwipeCardClick(event, () => goEmployeesView('${client.id}'))"
+                    class="swipe-content hv-card hv-card-hover relative overflow-hidden cursor-pointer active:scale-[0.99]"
+                  >
                   <span class="absolute left-0 top-0 bottom-0 w-1.5 ${hasPending ? 'bg-[#F898A4]' : 'bg-[#86EFAC]'}"></span>
 
                   <div class="pl-4 pr-4 pt-3.5 pb-3 sm:pl-5 sm:pr-5">
@@ -1618,6 +1678,7 @@
                         <span>${formatRuCount(totalPositions, 'позиция', 'позиции', 'позиций')}</span>
                       </div>
                     </div>
+                  </div>
                   </div>
                 </div>
               `;
@@ -1727,17 +1788,25 @@
               const urgent = isEmployeePendingDelivery(emp);
               const dCount = (emp.toDeliver || []).length;
               return `
-                <div onclick="openEmployeeDetail('${emp.id}')" class="${urgent ? 'hv-card-urgent' : 'hv-card hv-card-hover'} p-5 sm:p-6 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]">
-                  <div class="flex items-center gap-3.5 min-w-0 flex-1">
-                    <div class="w-11 h-11 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] flex items-center justify-center shrink-0">${getPersonOutlineSVG('w-6 h-6 text-[#181B24]')}</div>
-                    <div class="min-w-0 flex-1">
-                      <div class="text-lg sm:text-2xl font-extrabold text-[#181B24] truncate">${escapeHtml(emp.name)}</div>
-                      <div class="text-sm sm:text-base font-medium text-[#6C7284] truncate mt-0.5">${escapeHtml(emp.role || 'Сотрудник')}</div>
-                    </div>
+                <div class="swipe-row" data-swipe-type="employee" data-swipe-id="${emp.id}">
+                  <div class="swipe-action-bg">
+                    <button type="button" class="swipe-delete-btn" onclick="event.stopPropagation(); deleteEmployeeBySwipe('${emp.id}')">
+                      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                      <span>Удалить</span>
+                    </button>
                   </div>
-                  <div class="flex items-center gap-2.5 shrink-0">
-                    <button type="button" onclick="event.stopPropagation(); toggleEmployeeDeliveryFlag('${emp.id}');" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition ${urgent ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#DCFCE7] text-[#15803D]'}">${urgent ? `Довезти${dCount > 0 ? ` (${dCount})` : ''}` : 'Готово'}</button>
-                    <span class="text-xl font-bold text-[#6C7284]">›</span>
+                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content ${urgent ? 'hv-card-urgent' : 'hv-card hv-card-hover'} p-5 sm:p-6 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]">
+                    <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                      <div class="w-11 h-11 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] flex items-center justify-center shrink-0">${getPersonOutlineSVG('w-6 h-6 text-[#181B24]')}</div>
+                      <div class="min-w-0 flex-1">
+                        <div class="text-lg sm:text-2xl font-extrabold text-[#181B24] truncate">${escapeHtml(emp.name)}</div>
+                        <div class="text-sm sm:text-base font-medium text-[#6C7284] truncate mt-0.5">${escapeHtml(emp.role || 'Сотрудник')}</div>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2.5 shrink-0">
+                      <button type="button" onclick="event.stopPropagation(); toggleEmployeeDeliveryFlag('${emp.id}');" class="px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-extrabold transition ${urgent ? 'bg-[#FEE2E2] text-[#DC2626]' : 'bg-[#DCFCE7] text-[#15803D]'}">${urgent ? `Довезти${dCount > 0 ? ` (${dCount})` : ''}` : 'Готово'}</button>
+                      <span class="text-xl font-bold text-[#6C7284]">›</span>
+                    </div>
                   </div>
                 </div>
               `;
@@ -2088,12 +2157,14 @@
       const container = document.getElementById('appContainer');
       if (state.view === 'employees') {
         container.innerHTML = renderEmployeesPage();
+        initSwipeRows(container);
         const inp = document.getElementById('empSearchInput');
         if (inp) inp.addEventListener('input', e => { state.empSearch = e.target.value; const pos = e.target.selectionStart; renderAll(); const fresh = document.getElementById('empSearchInput'); if (fresh) { fresh.focus(); fresh.setSelectionRange(pos, pos); } });
         return;
       }
       if (state.view === 'employeeDetail') { container.innerHTML = renderEmployeeDetailPage(); return; }
       container.innerHTML = renderClientsPage();
+      initSwipeRows(container);
       const cInp = document.getElementById('clientSearchInput');
       if (cInp) cInp.addEventListener('input', e => { state.clientSearch = e.target.value; const pos = e.target.selectionStart; renderAll(); const fresh = document.getElementById('clientSearchInput'); if (fresh) { fresh.focus(); fresh.setSelectionRange(pos, pos); } });
     }
@@ -2479,7 +2550,8 @@
 
         input.addEventListener('focus', () => {
           closeAllCombos(wrap);
-          renderComboMenu(wrap, input.value, false);
+          const showAll = wrap.dataset.suppressFocusFilter === '1';
+          renderComboMenu(wrap, input.value, showAll);
           wrap.classList.add('is-open');
         });
         input.addEventListener('input', () => {
@@ -2492,46 +2564,58 @@
           }
         });
         if (toggle) {
-          toggle.addEventListener('click', (e) => {
+          let toggleJustHandled = 0;
+          const handleToggle = (e) => {
             e.preventDefault();
             e.stopPropagation();
+            const now = Date.now();
+            if (now - toggleJustHandled < 350) return;
+            toggleJustHandled = now;
             const isOpen = wrap.classList.contains('is-open');
             closeAllCombos(wrap);
             if (!isOpen) {
+              wrap.dataset.suppressFocusFilter = '1';
               renderComboMenu(wrap, input.value, true);
               wrap.classList.add('is-open');
-              input.focus();
+              input.focus({ preventScroll: true });
+              setTimeout(() => { delete wrap.dataset.suppressFocusFilter; }, 250);
             } else {
               wrap.classList.remove('is-open');
             }
-          });
+          };
+          toggle.addEventListener('pointerdown', handleToggle);
+          toggle.addEventListener('click', handleToggle);
         }
 
-        let holdTimer = null;
-        let holdTriggered = false;
-        let holdRow = null;
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let touchMoved = false;
+        let touchStartRow = null;
 
-        const clearHold = () => {
-          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
-          if (holdRow) { holdRow.classList.remove('is-holding'); holdRow = null; }
-        };
+        menu.addEventListener('touchstart', (e) => {
+          const delBtn = e.target.closest('.combo-del-btn');
+          if (delBtn) { touchMoved = false; touchStartRow = null; return; }
+          const t = e.touches && e.touches[0];
+          if (!t) return;
+          touchStartX = t.clientX;
+          touchStartY = t.clientY;
+          touchMoved = false;
+          touchStartRow = e.target.closest('.combo-option-row');
+        }, { passive: true });
 
-        const armHold = (row, e) => {
-          clearHold();
-          holdTriggered = false;
-          holdRow = row;
-          row.classList.add('is-holding');
-          holdTimer = setTimeout(() => {
-            holdTriggered = true;
-            row.classList.remove('is-holding');
-            menu.querySelectorAll('.combo-option-row.is-delete-ready').forEach(r => {
-              if (r !== row) r.classList.remove('is-delete-ready');
-            });
-            row.classList.add('is-delete-ready');
-          }, 550);
-        };
+        menu.addEventListener('touchmove', (e) => {
+          const t = e.touches && e.touches[0];
+          if (!t) return;
+          if (Math.abs(t.clientX - touchStartX) > 8 || Math.abs(t.clientY - touchStartY) > 8) {
+            touchMoved = true;
+          }
+        }, { passive: true });
 
-        menu.addEventListener('mousedown', (e) => {
+        menu.addEventListener('scroll', () => {
+          touchMoved = true;
+        }, { passive: true });
+
+        menu.addEventListener('click', (e) => {
           const delBtn = e.target.closest('.combo-del-btn');
           if (delBtn) {
             e.preventDefault();
@@ -2542,48 +2626,20 @@
             renderComboMenu(wrap, input.value, true);
             return;
           }
+          if (touchMoved) {
+            touchMoved = false;
+            touchStartRow = null;
+            return;
+          }
           const row = e.target.closest('.combo-option-row');
           const opt = e.target.closest('.combo-option');
           if (!opt || !row) return;
+          if (touchStartRow && touchStartRow !== row) {
+            touchStartRow = null;
+            return;
+          }
+          touchStartRow = null;
           e.preventDefault();
-          if (e.button === 2) {
-            row.classList.add('is-delete-ready');
-            return;
-          }
-          if (row.classList.contains('is-delete-ready')) return;
-          armHold(row, e);
-        });
-
-        menu.addEventListener('touchstart', (e) => {
-          const delBtn = e.target.closest('.combo-del-btn');
-          if (delBtn) return;
-          const row = e.target.closest('.combo-option-row');
-          const opt = e.target.closest('.combo-option');
-          if (!opt || !row) return;
-          if (row.classList.contains('is-delete-ready')) return;
-          armHold(row, e);
-        }, { passive: true });
-
-        menu.addEventListener('touchmove', () => clearHold(), { passive: true });
-        menu.addEventListener('scroll', () => clearHold(), { passive: true });
-
-        const finishPress = (e) => {
-          const delBtn = e.target.closest('.combo-del-btn');
-          if (delBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const val = delBtn.getAttribute('data-del-val') || '';
-            const comboType = wrap.getAttribute('data-combo');
-            deleteSuggestionItem(comboType, val);
-            renderComboMenu(wrap, input.value, false);
-            return;
-          }
-          const row = e.target.closest('.combo-option-row');
-          const opt = e.target.closest('.combo-option');
-          const wasTriggered = holdTriggered;
-          clearHold();
-          if (!opt || !row) return;
-          if (wasTriggered || row.classList.contains('is-delete-ready')) return;
           const val = opt.getAttribute('data-val') || '';
           input.value = val;
           wrap.classList.remove('is-open');
@@ -2595,10 +2651,7 @@
               setTimeout(() => { metaInput.focus(); }, 60);
             }
           }
-        };
-
-        menu.addEventListener('mouseup', finishPress);
-        menu.addEventListener('touchend', finishPress);
+        });
         menu.addEventListener('contextmenu', (e) => {
           const row = e.target.closest('.combo-option-row');
           if (row && wrap.getAttribute('data-combo') !== 'invMeta') {
@@ -3249,6 +3302,156 @@
       const photo = (emp?.gearPhotos || []).find(p => p.id === photoId);
       if (photo) { photo.caption = caption; persistState(); }
       closeModal('modalPhotoCaption'); renderAll(); showToast('Подпись сохранена');
+    });
+
+
+    // === Swipe-to-Delete Controller (Clients & Employees) ===
+    const SWIPE_MAX = 96;
+    let openSwipeRow = null;
+    let swipeJustMovedAt = 0;
+
+    function closeOpenSwipe(exceptRow = null) {
+      if (openSwipeRow && openSwipeRow !== exceptRow) {
+        const c = openSwipeRow.querySelector('.swipe-content');
+        if (c) c.style.transform = 'translateX(0px)';
+        openSwipeRow.classList.remove('is-open');
+        openSwipeRow = null;
+      }
+    }
+
+    function handleSwipeCardClick(e, actionFn) {
+      if (Date.now() - swipeJustMovedAt < 250) return;
+      const row = e.currentTarget.closest('.swipe-row');
+      if (row && row.classList.contains('is-open')) {
+        closeOpenSwipe();
+        return;
+      }
+      if (openSwipeRow) {
+        closeOpenSwipe();
+        return;
+      }
+      actionFn();
+    }
+
+    function deleteClientBySwipe(clientId) {
+      const c = findClient(clientId);
+      if (!c) return;
+      if (!confirm(`Удалить клиента «${c.name}» и всех его сотрудников?`)) {
+        closeOpenSwipe();
+        return;
+      }
+      state.data.clients = state.data.clients.filter(x => x.id !== clientId);
+      if (state.selectedClientId === clientId) {
+        state.view = 'clients';
+        state.selectedClientId = null;
+      }
+      openSwipeRow = null;
+      persistState();
+      renderAll();
+      showToast(`Клиент «${c.name}» удалён`);
+    }
+
+    function deleteEmployeeBySwipe(empId) {
+      const { emp } = findEmployee(empId);
+      if (!emp) return;
+      if (!confirm(`Удалить сотрудника «${emp.name}»?`)) {
+        closeOpenSwipe();
+        return;
+      }
+      for (const c of state.data.clients) {
+        c.employees = (c.employees || []).filter(e => e.id !== empId);
+      }
+      if (state.selectedEmployeeId === empId) {
+        state.selectedEmployeeId = null;
+        state.view = 'employees';
+      }
+      openSwipeRow = null;
+      persistState();
+      renderAll();
+      showToast(`Сотрудник «${emp.name}» удалён`);
+    }
+
+    function initSwipeRows(root = document) {
+      root.querySelectorAll('.swipe-row').forEach(row => {
+        if (row.dataset.swipeBound === '1') return;
+        row.dataset.swipeBound = '1';
+        const content = row.querySelector('.swipe-content');
+        if (!content) return;
+
+        let startX = 0;
+        let startY = 0;
+        let currentDx = 0;
+        let baseOffset = 0;
+        let dragging = false;
+        let axisLocked = null;
+
+        const onStart = (clientX, clientY, target) => {
+          if (target && target.closest('.swipe-delete-btn')) return;
+          startX = clientX;
+          startY = clientY;
+          currentDx = 0;
+          baseOffset = row.classList.contains('is-open') ? -SWIPE_MAX : 0;
+          dragging = true;
+          axisLocked = null;
+        };
+
+        const onMove = (clientX, clientY, e) => {
+          if (!dragging) return;
+          const dx = clientX - startX;
+          const dy = clientY - startY;
+          if (!axisLocked) {
+            if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
+            axisLocked = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+            if (axisLocked === 'x') {
+              closeOpenSwipe(row);
+              row.classList.add('is-swiping');
+            }
+          }
+          if (axisLocked !== 'x') return;
+          if (e && e.cancelable) e.preventDefault();
+          currentDx = dx;
+          let nextX = baseOffset + dx;
+          if (nextX > 0) nextX = 0;
+          if (nextX < -SWIPE_MAX - 16) nextX = -SWIPE_MAX - 16;
+          content.style.transform = `translateX(${nextX}px)`;
+        };
+
+        const onEnd = () => {
+          if (!dragging) return;
+          dragging = false;
+          row.classList.remove('is-swiping');
+          if (axisLocked !== 'x') return;
+          swipeJustMovedAt = Date.now();
+          const finalX = baseOffset + currentDx;
+          if (finalX < -42) {
+            content.style.transform = `translateX(-${SWIPE_MAX}px)`;
+            row.classList.add('is-open');
+            openSwipeRow = row;
+          } else {
+            content.style.transform = 'translateX(0px)';
+            row.classList.remove('is-open');
+            if (openSwipeRow === row) openSwipeRow = null;
+          }
+        };
+
+        row.addEventListener('touchstart', e => {
+          const t = e.touches && e.touches[0];
+          if (t) onStart(t.clientX, t.clientY, e.target);
+        }, { passive: true });
+        row.addEventListener('touchmove', e => {
+          const t = e.touches && e.touches[0];
+          if (t) onMove(t.clientX, t.clientY, e);
+        }, { passive: false });
+        row.addEventListener('touchend', onEnd, { passive: true });
+        row.addEventListener('touchcancel', onEnd, { passive: true });
+      });
+    }
+
+    document.addEventListener('touchstart', e => {
+      if (openSwipeRow && !e.target.closest('.swipe-row')) closeOpenSwipe();
+    }, { passive: true });
+    document.addEventListener('click', e => {
+      if (openSwipeRow && !e.target.closest('.swipe-row')) closeOpenSwipe();
     });
 
     function dismissSplash() {

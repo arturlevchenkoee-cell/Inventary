@@ -2546,14 +2546,24 @@
         const menu = wrap.querySelector('.combo-menu');
         if (!input || !menu) return;
 
+        // Включаем плавный тач-скролл внутри меню
+        menu.style.webkitOverflowScrolling = 'touch';
+        menu.style.overscrollBehavior = 'contain';
+        menu.style.touchAction = 'pan-y';
+
         renderComboMenu(wrap, input.value, true);
 
         input.addEventListener('focus', () => {
+          if (wrap.dataset.ignoreNextFocus === '1') {
+            delete wrap.dataset.ignoreNextFocus;
+            return;
+          }
           closeAllCombos(wrap);
-          const showAll = wrap.dataset.suppressFocusFilter === '1';
-          renderComboMenu(wrap, input.value, showAll);
+          // При фокусе всегда показываем полный список
+          renderComboMenu(wrap, input.value, true);
           wrap.classList.add('is-open');
         });
+
         input.addEventListener('input', () => {
           renderComboMenu(wrap, input.value, false);
           wrap.classList.add('is-open');
@@ -2563,101 +2573,103 @@
             if (metaWrap) renderComboMenu(metaWrap, document.getElementById('invMetaField')?.value || '', true);
           }
         });
+
         if (toggle) {
-          let toggleJustHandled = 0;
-          const handleToggle = (e) => {
+          let lastToggleTs = 0;
+          const onToggle = (e) => {
             e.preventDefault();
             e.stopPropagation();
             const now = Date.now();
-            if (now - toggleJustHandled < 350) return;
-            toggleJustHandled = now;
+            if (now - lastToggleTs < 300) return;
+            lastToggleTs = now;
+
             const isOpen = wrap.classList.contains('is-open');
             closeAllCombos(wrap);
-            if (!isOpen) {
-              wrap.dataset.suppressFocusFilter = '1';
+
+            if (isOpen) {
+              wrap.classList.remove('is-open');
+            } else {
+              wrap.dataset.ignoreNextFocus = '1';
+              // Всегда показываем ВСЕ пункты списка, игнорируя текущее значение в input
               renderComboMenu(wrap, input.value, true);
               wrap.classList.add('is-open');
-              input.focus({ preventScroll: true });
-              setTimeout(() => { delete wrap.dataset.suppressFocusFilter; }, 250);
-            } else {
-              wrap.classList.remove('is-open');
+              // Подсвечиваем текущий выбранный элемент и прокручиваем к нему
+              const activeOpt = menu.querySelector('.combo-option.is-active');
+              if (activeOpt) activeOpt.scrollIntoView({ block: 'nearest' });
             }
           };
-          toggle.addEventListener('pointerdown', handleToggle);
-          toggle.addEventListener('click', handleToggle);
+          toggle.addEventListener('click', onToggle);
         }
 
-        let touchStartX = 0;
-        let touchStartY = 0;
-        let touchMoved = false;
-        let touchStartRow = null;
+        // Строгая защита от случайного выбора при скролле на iOS / Android
+        let tStartX = 0;
+        let tStartY = 0;
+        let isDragging = false;
+        let lastScrollTs = 0;
 
         menu.addEventListener('touchstart', (e) => {
-          const delBtn = e.target.closest('.combo-del-btn');
-          if (delBtn) { touchMoved = false; touchStartRow = null; return; }
           const t = e.touches && e.touches[0];
           if (!t) return;
-          touchStartX = t.clientX;
-          touchStartY = t.clientY;
-          touchMoved = false;
-          touchStartRow = e.target.closest('.combo-option-row');
+          tStartX = t.clientX;
+          tStartY = t.clientY;
+          isDragging = false;
         }, { passive: true });
 
         menu.addEventListener('touchmove', (e) => {
           const t = e.touches && e.touches[0];
           if (!t) return;
-          if (Math.abs(t.clientX - touchStartX) > 8 || Math.abs(t.clientY - touchStartY) > 8) {
-            touchMoved = true;
+          if (Math.abs(t.clientX - tStartX) > 6 || Math.abs(t.clientY - tStartY) > 6) {
+            isDragging = true;
           }
         }, { passive: true });
 
         menu.addEventListener('scroll', () => {
-          touchMoved = true;
+          isDragging = true;
+          lastScrollTs = Date.now();
         }, { passive: true });
 
+        menu.addEventListener('touchend', (e) => {
+          if (isDragging) {
+            e.preventDefault();
+            e.stopPropagation();
+            isDragging = false;
+          }
+        }, { passive: false });
+
         menu.addEventListener('click', (e) => {
+          if (isDragging || (Date.now() - lastScrollTs < 350)) {
+            e.preventDefault();
+            e.stopPropagation();
+            isDragging = false;
+            return;
+          }
+
           const delBtn = e.target.closest('.combo-del-btn');
           if (delBtn) {
             e.preventDefault();
             e.stopPropagation();
             const val = delBtn.getAttribute('data-del-val') || '';
-            const comboType = wrap.getAttribute('data-combo');
-            deleteSuggestionItem(comboType, val);
+            deleteSuggestionItem(wrap.getAttribute('data-combo'), val);
             renderComboMenu(wrap, input.value, true);
             return;
           }
-          if (touchMoved) {
-            touchMoved = false;
-            touchStartRow = null;
-            return;
-          }
-          const row = e.target.closest('.combo-option-row');
+
           const opt = e.target.closest('.combo-option');
-          if (!opt || !row) return;
-          if (touchStartRow && touchStartRow !== row) {
-            touchStartRow = null;
-            return;
-          }
-          touchStartRow = null;
+          if (!opt) return;
+
           e.preventDefault();
+          e.stopPropagation();
           const val = opt.getAttribute('data-val') || '';
           input.value = val;
           wrap.classList.remove('is-open');
           input.dispatchEvent(new Event('input', { bubbles: true }));
+
           if (wrap.getAttribute('data-combo') === 'invName') {
             updateInventoryMetaSuggestions(val);
             const metaInput = document.getElementById('invMetaField');
             if (metaInput && /стекл|обув|перчат|краг|куртк|брюк|комбинезон|одежд/i.test(val)) {
               setTimeout(() => { metaInput.focus(); }, 60);
             }
-          }
-        });
-        menu.addEventListener('contextmenu', (e) => {
-          const row = e.target.closest('.combo-option-row');
-          if (row && wrap.getAttribute('data-combo') !== 'invMeta') {
-            e.preventDefault();
-            clearHold();
-            row.classList.add('is-delete-ready');
           }
         });
       });

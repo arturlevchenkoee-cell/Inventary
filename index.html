@@ -281,12 +281,27 @@
       padding: 4px; display: none;
     }
     .combo-wrap.is-open .combo-menu { display: block; }
+    .combo-option-row {
+      position: relative; display: flex; align-items: center; gap: 6px;
+      border-radius: 10px; user-select: none; -webkit-user-select: none;
+    }
     .combo-option {
-      width: 100%; text-align: left; padding: 8px 11px;
+      flex: 1; min-width: 0; text-align: left; padding: 8px 11px;
       border-radius: 10px; font-size: 0.875rem; font-weight: 600;
       color: #181B24; cursor: pointer; display: block;
+      background: transparent; border: none;
       transition: background 0.12s;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
+    .combo-option-row.is-holding .combo-option { background: #FEE2E2; color: #991B1B; }
+    .combo-del-btn {
+      display: none; flex: 0 0 auto; padding: 5px 10px; border-radius: 8px;
+      background: #DC2626; color: #FFFFFF; font-size: 0.72rem; font-weight: 800;
+      border: none; cursor: pointer; transition: background 0.12s, transform 0.1s;
+    }
+    .combo-del-btn:hover { background: #B91C1C; }
+    .combo-del-btn:active { transform: scale(0.95); }
+    .combo-option-row.is-delete-ready .combo-del-btn { display: inline-flex; align-items: center; }
     .combo-option:hover, .combo-option:focus { background: #F4F6FB; }
     .combo-option.is-active { background: #EEF2FF; color: #1D4ED8; }
     .combo-option mark {
@@ -1140,6 +1155,26 @@
       if (!Array.isArray(rawState.savedAddresses)) rawState.savedAddresses = [];
       if (!Array.isArray(rawState.savedInventoryNames)) rawState.savedInventoryNames = [];
       if (!Array.isArray(rawState.savedWorkplaceNotes)) rawState.savedWorkplaceNotes = [];
+      if (!rawState.hiddenSuggestions || typeof rawState.hiddenSuggestions !== 'object') {
+        rawState.hiddenSuggestions = { role: [], address: [], workplaceNote: [], invName: [] };
+      }
+      const dedupList = (arr) => {
+        const seen = new Set();
+        const out = [];
+        for (const x of arr || []) {
+          const clean = String(x || '').replace(/\s+/g, ' ').trim();
+          if (!clean) continue;
+          const key = clean.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          out.push(clean);
+        }
+        return out;
+      };
+      rawState.savedRoles = dedupList(rawState.savedRoles);
+      rawState.savedAddresses = dedupList(rawState.savedAddresses);
+      rawState.savedInventoryNames = dedupList(rawState.savedInventoryNames);
+      rawState.savedWorkplaceNotes = dedupList(rawState.savedWorkplaceNotes);
       const mergeUnique = (arr, val) => {
         const clean = (val || '').trim();
         if (!clean) return;
@@ -2271,9 +2306,51 @@
 
     
     // === Custom Combobox Controller ===
+    function normalizeSuggestionKey(val) {
+      return String(val || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    }
+
+    function ensureHiddenSuggestions(type) {
+      if (!state.data.hiddenSuggestions || typeof state.data.hiddenSuggestions !== 'object') {
+        state.data.hiddenSuggestions = { role: [], address: [], workplaceNote: [], invName: [] };
+      }
+      if (!Array.isArray(state.data.hiddenSuggestions[type])) {
+        state.data.hiddenSuggestions[type] = [];
+      }
+      return state.data.hiddenSuggestions[type];
+    }
+
+    function isHiddenSuggestion(type, val) {
+      const hidden = ensureHiddenSuggestions(type);
+      const key = normalizeSuggestionKey(val);
+      return hidden.includes(key);
+    }
+
+    function deleteSuggestionItem(type, value) {
+      const key = normalizeSuggestionKey(value);
+      if (!key) return;
+      const dictMap = {
+        role: 'savedRoles',
+        address: 'savedAddresses',
+        workplaceNote: 'savedWorkplaceNotes',
+        invName: 'savedInventoryNames'
+      };
+      const dictKey = dictMap[type];
+      if (dictKey && Array.isArray(state.data[dictKey])) {
+        state.data[dictKey] = state.data[dictKey].filter(x => normalizeSuggestionKey(x) !== key);
+      }
+      const hidden = ensureHiddenSuggestions(type);
+      if (!hidden.includes(key)) hidden.push(key);
+      persistState();
+      showToast(`Удалено из списка: «${value}»`);
+    }
+
     function closeAllCombos(exceptWrap = null) {
       document.querySelectorAll('.combo-wrap.is-open').forEach(w => {
         if (w !== exceptWrap) w.classList.remove('is-open');
+      });
+      document.querySelectorAll('.combo-option-row.is-delete-ready').forEach(r => {
+        r.classList.remove('is-delete-ready');
       });
     }
 
@@ -2300,11 +2377,12 @@
     }
 
     function renderComboChips(wrap, uniqueItems, currentValue) {
-      let chipsEl = wrap.parentElement ? wrap.parentElement.querySelector(`.combo-chips[data-chips-for="${wrap.getAttribute('data-combo')}"]`) : null;
+      const comboType = wrap.getAttribute('data-combo');
+      let chipsEl = wrap.parentElement ? wrap.parentElement.querySelector(`.combo-chips[data-chips-for="${comboType}"]`) : null;
       if (!chipsEl) {
         chipsEl = document.createElement('div');
         chipsEl.className = 'combo-chips';
-        chipsEl.setAttribute('data-chips-for', wrap.getAttribute('data-combo') || '');
+        chipsEl.setAttribute('data-chips-for', comboType || '');
         wrap.insertAdjacentElement('afterend', chipsEl);
       }
       const items = (uniqueItems || []).slice(0, 8);
@@ -2314,9 +2392,9 @@
         return;
       }
       chipsEl.style.display = 'flex';
-      const curLow = (currentValue || '').trim().toLowerCase();
+      const curLow = normalizeSuggestionKey(currentValue);
       chipsEl.innerHTML = items.map(v => {
-        const active = curLow && v.toLowerCase() === curLow ? ' is-selected' : '';
+        const active = curLow && normalizeSuggestionKey(v) === curLow ? ' is-selected' : '';
         return `<button type="button" class="combo-chip${active}" data-val="${escapeHtml(v)}">${escapeHtml(v)}</button>`;
       }).join('');
       if (chipsEl.dataset.chipsBound !== '1') {
@@ -2331,7 +2409,7 @@
           input.value = val;
           wrap.classList.remove('is-open');
           input.dispatchEvent(new Event('input', { bubbles: true }));
-          if (wrap.getAttribute('data-combo') === 'invName') {
+          if (comboType === 'invName') {
             updateInventoryMetaSuggestions(val);
             const metaInput = document.getElementById('invMetaField');
             if (metaInput && /стекл|обув|перчат|краг|куртк|брюк|комбинезон|одежд/i.test(val)) {
@@ -2359,10 +2437,11 @@
       const seen = new Set();
       const unique = [];
       for (const raw of rawItems || []) {
-        const val = String(raw || '').trim();
+        const val = String(raw || '').replace(/\s+/g, ' ').trim();
         if (!val) continue;
         const low = val.toLowerCase();
         if (seen.has(low)) continue;
+        if (type !== 'invMeta' && isHiddenSuggestion(type, val)) continue;
         seen.add(low);
         unique.push(val);
       }
@@ -2374,13 +2453,14 @@
         const contains = unique.filter(v => !v.toLowerCase().startsWith(q) && v.toLowerCase().includes(q));
         filtered = [...starts, ...contains];
       }
-      const curLow = (filterText || '').trim().toLowerCase();
+      const curLow = normalizeSuggestionKey(filterText);
       if (filtered.length === 0) {
         menu.innerHTML = `<div class="combo-empty">Нет совпадений — будет сохранено как новое</div>`;
       } else {
+        const canDelete = type !== 'invMeta';
         menu.innerHTML = filtered.map(v => {
-          const isCur = curLow && v.toLowerCase() === curLow ? ' is-active' : '';
-          return `<button type="button" class="combo-option${isCur}" data-val="${escapeHtml(v)}">${highlightComboMatch(v, q)}</button>`;
+          const isCur = curLow && normalizeSuggestionKey(v) === curLow ? ' is-active' : '';
+          return `<div class="combo-option-row" data-val="${escapeHtml(v)}"><button type="button" class="combo-option${isCur}" data-val="${escapeHtml(v)}">${highlightComboMatch(v, q)}</button>${canDelete ? `<button type="button" class="combo-del-btn" data-del-val="${escapeHtml(v)}">Удалить</button>` : ''}</div>`;
         }).join('');
       }
     }
@@ -2394,7 +2474,6 @@
         const menu = wrap.querySelector('.combo-menu');
         if (!input || !menu) return;
 
-        // Render initial quick-select chips right under the input
         renderComboMenu(wrap, input.value, true);
 
         input.addEventListener('focus', () => {
@@ -2426,10 +2505,84 @@
             }
           });
         }
+
+        let holdTimer = null;
+        let holdTriggered = false;
+        let holdRow = null;
+
+        const clearHold = () => {
+          if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+          if (holdRow) { holdRow.classList.remove('is-holding'); holdRow = null; }
+        };
+
+        const armHold = (row, e) => {
+          clearHold();
+          holdTriggered = false;
+          holdRow = row;
+          row.classList.add('is-holding');
+          holdTimer = setTimeout(() => {
+            holdTriggered = true;
+            row.classList.remove('is-holding');
+            menu.querySelectorAll('.combo-option-row.is-delete-ready').forEach(r => {
+              if (r !== row) r.classList.remove('is-delete-ready');
+            });
+            row.classList.add('is-delete-ready');
+          }, 550);
+        };
+
         menu.addEventListener('mousedown', (e) => {
+          const delBtn = e.target.closest('.combo-del-btn');
+          if (delBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const val = delBtn.getAttribute('data-del-val') || '';
+            const comboType = wrap.getAttribute('data-combo');
+            deleteSuggestionItem(comboType, val);
+            renderComboMenu(wrap, input.value, false);
+            return;
+          }
+          const row = e.target.closest('.combo-option-row');
           const opt = e.target.closest('.combo-option');
-          if (!opt) return;
+          if (!opt || !row) return;
           e.preventDefault();
+          if (e.button === 2) {
+            row.classList.add('is-delete-ready');
+            return;
+          }
+          if (row.classList.contains('is-delete-ready')) return;
+          armHold(row, e);
+        });
+
+        menu.addEventListener('touchstart', (e) => {
+          const delBtn = e.target.closest('.combo-del-btn');
+          if (delBtn) return;
+          const row = e.target.closest('.combo-option-row');
+          const opt = e.target.closest('.combo-option');
+          if (!opt || !row) return;
+          if (row.classList.contains('is-delete-ready')) return;
+          armHold(row, e);
+        }, { passive: true });
+
+        menu.addEventListener('touchmove', () => clearHold(), { passive: true });
+        menu.addEventListener('scroll', () => clearHold(), { passive: true });
+
+        const finishPress = (e) => {
+          const delBtn = e.target.closest('.combo-del-btn');
+          if (delBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const val = delBtn.getAttribute('data-del-val') || '';
+            const comboType = wrap.getAttribute('data-combo');
+            deleteSuggestionItem(comboType, val);
+            renderComboMenu(wrap, input.value, false);
+            return;
+          }
+          const row = e.target.closest('.combo-option-row');
+          const opt = e.target.closest('.combo-option');
+          const wasTriggered = holdTriggered;
+          clearHold();
+          if (!opt || !row) return;
+          if (wasTriggered || row.classList.contains('is-delete-ready')) return;
           const val = opt.getAttribute('data-val') || '';
           input.value = val;
           wrap.classList.remove('is-open');
@@ -2441,6 +2594,17 @@
               setTimeout(() => { metaInput.focus(); }, 60);
             }
           }
+        };
+
+        menu.addEventListener('mouseup', finishPress);
+        menu.addEventListener('touchend', finishPress);
+        menu.addEventListener('contextmenu', (e) => {
+          const row = e.target.closest('.combo-option-row');
+          if (row && wrap.getAttribute('data-combo') !== 'invMeta') {
+            e.preventDefault();
+            clearHold();
+            row.classList.add('is-delete-ready');
+          }
         });
       });
     }
@@ -2450,11 +2614,22 @@
     });
 
     function addUniqueToDict(listKey, value) {
-      const clean = (value || '').trim();
+      const clean = String(value || '').replace(/\s+/g, ' ').trim();
       if (!clean) return;
       if (!Array.isArray(state.data[listKey])) state.data[listKey] = [];
-      if (!state.data[listKey].some(x => String(x).trim().toLowerCase() === clean.toLowerCase())) {
+      const key = normalizeSuggestionKey(clean);
+      if (!state.data[listKey].some(x => normalizeSuggestionKey(x) === key)) {
         state.data[listKey].push(clean);
+      }
+      const typeMap = {
+        savedRoles: 'role',
+        savedAddresses: 'address',
+        savedWorkplaceNotes: 'workplaceNote',
+        savedInventoryNames: 'invName'
+      };
+      const t = typeMap[listKey];
+      if (t && state.data.hiddenSuggestions && Array.isArray(state.data.hiddenSuggestions[t])) {
+        state.data.hiddenSuggestions[t] = state.data.hiddenSuggestions[t].filter(h => h !== key);
       }
     }
 

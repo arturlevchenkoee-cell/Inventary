@@ -2544,6 +2544,7 @@
 
     function renderComboChips(wrap, uniqueItems, currentValue) {
       const comboType = wrap.getAttribute('data-combo');
+      if (comboType === 'invName') return;
       let chipsEl = wrap.parentElement ? wrap.parentElement.querySelector(`.combo-chips[data-chips-for="${comboType}"]`) : null;
       if (!chipsEl) {
         chipsEl = document.createElement('div');
@@ -2650,6 +2651,16 @@
         input.addEventListener('focus', () => {
           if (wrap.dataset.ignoreNextFocus === '1') {
             delete wrap.dataset.ignoreNextFocus;
+            return;
+          }
+          if (wrap.getAttribute('data-combo') === 'invName') {
+            if (wrap.dataset.allowCustomTyping === '1') {
+              delete wrap.dataset.allowCustomTyping;
+              return;
+            }
+            closeAllCombos();
+            input.blur();
+            openInventoryPicker('');
             return;
           }
           closeAllCombos(wrap);
@@ -3363,6 +3374,8 @@
       if (!input) return;
       if (val === '__custom__') {
         input.value = '';
+        const wrap = input.closest('.combo-wrap');
+        if (wrap) wrap.dataset.allowCustomTyping = '1';
         setTimeout(() => input.focus(), 60);
         return;
       }

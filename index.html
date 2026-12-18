@@ -3747,8 +3747,17 @@
       if (searchInp) searchInp.value = '';
       toggleInvDropdown(false);
       toggleInvMetaQuickMenu(false);
-      initComboboxes(document.getElementById('modalInventory'));
+      const modalInv = document.getElementById('modalInventory');
+      const metaWrap = modalInv?.querySelector('.combo-wrap[data-combo="invMeta"]');
+      if (metaWrap) {
+        delete metaWrap.dataset.ignoreNextFocus;
+        metaWrap.classList.remove('is-open');
+      }
+      initComboboxes(document);
       updateInventoryMetaSuggestions(curName);
+      if (metaWrap) {
+        renderComboMenu(metaWrap, document.getElementById('invMetaField')?.value || '', true);
+      }
       openModal('modalInventory');
       if (!itemId) {
         toggleInvDropdown(true);
@@ -4127,6 +4136,7 @@
         console.error('Initial render fallback:', err);
         state.data = createDefaultData();
         renderAll();
+        initComboboxes();
       }
 
       try {

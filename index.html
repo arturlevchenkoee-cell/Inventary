@@ -3119,6 +3119,8 @@
       if (inp) inp.placeholder = cfg.placeholder;
       fillDatalist('invMetaOptionsList', cfg.options);
       renderInvMetaQuickGrid(inp ? inp.value : '');
+      const metaWrap = document.querySelector('.combo-wrap[data-combo="invMeta"]');
+      if (metaWrap) renderComboMenu(metaWrap, inp ? inp.value : '', true);
     }
 
     function populateStandardSelects() {
@@ -3759,6 +3761,8 @@
       const searchInp = document.getElementById('invDropdownSearch');
       if (searchInp) searchInp.value = '';
       toggleInvDropdown(false);
+      toggleInvMetaQuickMenu(false);
+      initComboboxes(document.getElementById('modalInventory'));
       updateInventoryMetaSuggestions(curName);
       openModal('modalInventory');
       if (!itemId) {
@@ -4128,6 +4132,7 @@
         const lsData = readLocalStorageBackupSync();
         if (lsData) state.data = lsData;
         renderAll();
+        initComboboxes();
       } catch (err) {
         console.error('Initial render fallback:', err);
         state.data = createDefaultData();

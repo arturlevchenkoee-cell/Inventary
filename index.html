@@ -2229,7 +2229,7 @@
             </div>
           </div>
 
-          <div class="hv-card p-5 sm:p-6 space-y-2">
+          <div class="hv-card !bg-[#EEF6FF] !border-[#93C5FD] p-5 sm:p-6 space-y-2">
             <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#ECEEF7]">
               <div class="flex items-center gap-2.5"><span class="w-7 h-7 rounded-full border-2 border-[#181B24] text-[#181B24] text-xs font-black inline-flex items-center justify-center">i</span><h2 class="text-lg sm:text-xl font-extrabold text-[#181B24]">Информация о сотруднике</h2></div>
               <button type="button" onclick="openCustomFieldModal('info')" class="btn-inline-plus px-3.5 py-1.5 rounded-full bg-[#F4F6FB] hover:bg-[#E2E6F2] border border-[#E2E6F2] text-xs font-bold text-[#181B24] transition shrink-0"><span class="text-sm font-extrabold leading-none">+</span><span>Поле</span></button>
@@ -2295,7 +2295,7 @@
             </div>
           </div>
 
-          <div class="hv-card p-5 sm:p-6 space-y-3.5">
+          <div class="hv-card !bg-[#EEF6FF] !border-[#93C5FD] p-5 sm:p-6 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5">${getFieldIconSVG('cube', 'w-5 h-5 text-[#181B24]')}<h2 class="text-lg sm:text-xl font-extrabold text-[#181B24]">Размеры и экипировка</h2></div>
               <button type="button" onclick="openEmployeeModal('${emp.id}')" class="px-3.5 py-1.5 rounded-full bg-[#F4F6FB] hover:bg-[#E2E6F2] border border-[#E2E6F2] text-xs font-bold text-[#181B24] inline-flex items-center gap-1.5 transition shrink-0"><span>✎</span><span>Изменить</span></button>
@@ -2338,7 +2338,7 @@
             </div>
           `).join('')}
 
-          <div class="hv-card p-5 sm:p-6 space-y-3.5">
+          <div class="hv-card !bg-[#EEF6FF] !border-[#93C5FD] p-5 sm:p-6 space-y-3.5">
             <div class="flex items-center justify-between gap-2">
               <div><h2 class="text-lg sm:text-xl font-extrabold text-[#181B24]">Фото инвентаря сотрудника</h2><p class="text-xs sm:text-sm text-[#6C7284]">Фотографии инвентаря, который есть у сотрудника</p></div>
               <button type="button" onclick="triggerGearUpload('${emp.id}')" class="btn-inline-plus h-11 px-4 rounded-full bg-[#1D202B] hover:bg-black text-white text-xs sm:text-sm font-bold shrink-0 transition active:scale-95"><span class="text-base font-extrabold leading-none">+</span><span>Добавить фото</span></button>

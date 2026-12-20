@@ -8,7 +8,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -622,6 +621,7 @@
   <input id="customFileInput" type="file" accept="image/*,.pdf,.doc,.docx" class="hidden" />
   <input id="clientPhotoInput" type="file" accept="image/*" class="hidden" />
   <input id="equipTilePhotoInput" type="file" accept="image/*" class="hidden" />
+  <input id="backupJsonInput" type="file" accept=".json,application/json" class="hidden" />
 
   <div id="modalClient" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/45 p-4">
     <div class="w-full max-w-md bg-white rounded-[20px] p-6 border border-[#E2E6F2] shadow-2xl animate-modal max-h-[92vh] overflow-y-auto">
@@ -990,14 +990,7 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://tcgiqtsplciwmyjxejvf.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_ntU-nvUr95ildj1bh9te3Q_mzsli5X4';
-    const SUPABASE_TABLE = 'app_data';
-    const SUPABASE_ROW_ID = 'hansavest_main_state';
-
-    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
-      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
-      : null;
+    // Локальный режим хранения данных на iPhone (IndexedDB + localStorage)
 
     function getHansavestLogoSVG(className = 'w-40 h-auto') {
       return `
@@ -1572,69 +1565,58 @@
       return null;
     }
 
-    let cloudSyncTimer = null;
-    let isSyncingToCloud = false;
-    let hasQueuedCloudSync = false;
-
-    async function syncStateToSupabaseNow(dataSnapshot) {
-      if (!supabaseClient) return;
-      if (isSyncingToCloud) {
-        hasQueuedCloudSync = true;
-        return;
-      }
-      isSyncingToCloud = true;
-      try {
-        const { error } = await supabaseClient
-          .from(SUPABASE_TABLE)
-          .upsert(
-            {
-              id: SUPABASE_ROW_ID,
-              data: dataSnapshot,
-              updated_at: new Date().toISOString()
-            },
-            { onConflict: 'id' }
-          );
-        if (error) {
-          console.warn('Supabase upsert error:', error.message);
-        }
-      } catch (err) {
-        console.warn('Supabase network error:', err);
-      } finally {
-        isSyncingToCloud = false;
-        if (hasQueuedCloudSync) {
-          hasQueuedCloudSync = false;
-          syncStateToSupabaseNow(state.data);
-        }
-      }
-    }
-
-    async function loadStateFromSupabase() {
-      if (!supabaseClient) return null;
-      try {
-        const { data, error } = await supabaseClient
-          .from(SUPABASE_TABLE)
-          .select('data')
-          .eq('id', SUPABASE_ROW_ID)
-          .maybeSingle();
-        if (error) {
-          console.warn('Supabase select error:', error.message);
-          return null;
-        }
-        if (data && data.data && Array.isArray(data.data.clients)) {
-          return sanitizeLoadedState(data.data);
-        }
-      } catch (err) {
-        console.warn('Supabase fetch error:', err);
-      }
-      return null;
-    }
-
     async function persistState() {
       await writeLocalCacheOnly(state.data);
-      if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
-      cloudSyncTimer = setTimeout(() => {
-        syncStateToSupabaseNow(state.data);
-      }, 250);
+    }
+
+    function exportBackupJson() {
+      try {
+        const jsonStr = JSON.stringify(state.data, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const now = new Date();
+        const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `hansavest-backup-${stamp}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Бэкап сохранён (JSON)');
+      } catch (err) {
+        console.error('Export error:', err);
+        showToast('Ошибка при экспорте бэкапа');
+      }
+    }
+
+    function triggerImportBackupJson() {
+      const inp = document.getElementById('backupJsonInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    function handleImportBackupFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const parsed = JSON.parse(String(ev.target.result || ''));
+          if (!parsed || !Array.isArray(parsed.clients)) {
+            showToast('Неверный формат файла бэкапа');
+            return;
+          }
+          state.data = sanitizeLoadedState(parsed);
+          await writeLocalCacheOnly(state.data);
+          renderAll();
+          showToast('База успешно восстановлена');
+        } catch (err) {
+          console.error('Import error:', err);
+          showToast('Не удалось прочитать JSON-файл');
+        }
+      };
+      reader.readAsText(file, 'utf-8');
     }
 
     function findClient(clientId) {
@@ -1949,7 +1931,7 @@
             `}
           </div>
 
-          <div class="pt-1">
+          <div class="pt-1 space-y-2.5">
             <button
               type="button"
               onclick="openClientModal()"
@@ -1958,6 +1940,25 @@
               <span class="text-xl leading-none">+</span>
               <span>Добавить компанию</span>
             </button>
+            <div class="grid grid-cols-2 gap-2.5 pt-1">
+              <button
+                type="button"
+                onclick="exportBackupJson()"
+                class="h-11 rounded-2xl bg-white hover:bg-[#F4F6FB] border border-[#E2E6F2] text-[#181B24] text-xs sm:text-sm font-bold shadow-2xs transition active:scale-[0.99] inline-flex items-center justify-center gap-1.5"
+              >
+                <span>↓</span>
+                <span>Экспорт бэкапа (JSON)</span>
+              </button>
+              <button
+                type="button"
+                onclick="triggerImportBackupJson()"
+                class="h-11 rounded-2xl bg-white hover:bg-[#F4F6FB] border border-[#E2E6F2] text-[#181B24] text-xs sm:text-sm font-bold shadow-2xs transition active:scale-[0.99] inline-flex items-center justify-center gap-1.5"
+              >
+                <span>↑</span>
+                <span>Импорт бэкапа</span>
+              </button>
+            </div>
+            <p class="text-[11px] font-medium text-[#6C7284] text-center">Данные хранятся локально на вашем iPhone (IndexedDB + localStorage)</p>
           </div>
         </div>
       `;
@@ -4144,21 +4145,17 @@
         if (savedLocal && Array.isArray(savedLocal.clients) && savedLocal.clients.length > 0) {
           state.data = savedLocal;
           renderAll();
-        }
-
-        const cloudData = await loadStateFromSupabase();
-        if (cloudData && Array.isArray(cloudData.clients) && cloudData.clients.length > 0) {
-          state.data = cloudData;
-          await writeLocalCacheOnly(state.data);
-          renderAll();
         } else {
           await writeLocalCacheOnly(state.data);
-          await syncStateToSupabaseNow(state.data);
         }
       } catch (err) {
         console.warn('Storage load fallback:', err);
       }
     }
+
+    document.getElementById('backupJsonInput')?.addEventListener('change', function () {
+      if (this.files && this.files[0]) handleImportBackupFile(this.files[0]);
+    });
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initApp);
     else initApp();

@@ -1744,6 +1744,7 @@
         if (items.length === 0 && emp.needsDelivery) {
           flaggedWithoutItems += 1;
         }
+        const empName = String(emp.name || 'Без имени').trim() || 'Без имени';
         for (const it of items) {
           const name = String(it.name || '').replace(/\s+/g, ' ').trim();
           if (!name) continue;
@@ -1753,8 +1754,20 @@
           if (map.has(key)) {
             const entry = map.get(key);
             entry.qty += qty;
+            const existingEmp = entry.employees.find(e => e.id === emp.id && e.name === empName);
+            if (existingEmp) {
+              existingEmp.qty += qty;
+            } else {
+              entry.employees.push({ id: emp.id, name: empName, qty });
+            }
           } else {
-            map.set(key, { name, meta, qty });
+            map.set(key, {
+              key,
+              name,
+              meta,
+              qty,
+              employees: [{ id: emp.id, name: empName, qty }]
+            });
           }
           totalUnits += qty;
         }
@@ -1764,12 +1777,22 @@
         if (cmp !== 0) return cmp;
         return a.meta.localeCompare(b.meta, 'ru');
       });
+      for (const row of rows) {
+        row.employees.sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+      }
       return { rows, totalUnits, flaggedWithoutItems };
     }
 
     function toggleClientPendingSummary(clientId) {
       if (!state.expandedClientPending) state.expandedClientPending = {};
       state.expandedClientPending[clientId] = !state.expandedClientPending[clientId];
+      renderAll();
+    }
+
+    function toggleClientPendingRow(clientId, rowKey) {
+      if (!state.expandedClientPendingRows) state.expandedClientPendingRows = {};
+      const key = `${clientId}::${rowKey}`;
+      state.expandedClientPendingRows[key] = !state.expandedClientPendingRows[key];
       renderAll();
     }
 
@@ -1987,18 +2010,43 @@
                           <div class="space-y-1.5">
                             ${pendingSummary.rows.map(row => {
                               const iconKind = resolveEquipmentSearchMeta(row.name).fallback;
+                              const rowKey = `${client.id}::${row.key}`;
+                              const isRowOpen = Boolean(state.expandedClientPendingRows && state.expandedClientPendingRows[rowKey]);
+                              const encodedKey = encodeURIComponent(row.key);
                               return `
-                                <div class="flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-xl bg-white border border-[#E6EAF4]">
-                                  <div class="flex items-center gap-2.5 min-w-0 flex-1">
-                                    <div class="w-8 h-8 rounded-lg bg-[#F4F6FB] border border-[#E2E6F2] flex items-center justify-center p-0.5 shrink-0">
-                                      ${getStudioEquipmentArtworkSVG(iconKind)}
+                                <div class="rounded-xl bg-white border border-[#E6EAF4] overflow-hidden">
+                                  <button
+                                    type="button"
+                                    onclick="event.stopPropagation(); toggleClientPendingRow('${client.id}', decodeURIComponent('${encodedKey}'));"
+                                    class="w-full flex items-center justify-between gap-2.5 px-2.5 py-2 text-left hover:bg-[#F8F9FD] transition cursor-pointer"
+                                  >
+                                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                                      <div class="w-8 h-8 rounded-lg bg-[#F4F6FB] border border-[#E2E6F2] flex items-center justify-center p-0.5 shrink-0">
+                                        ${getStudioEquipmentArtworkSVG(iconKind)}
+                                      </div>
+                                      <div class="min-w-0 flex-1">
+                                        <div class="text-xs sm:text-sm font-bold text-[#181B24] leading-tight truncate">${escapeHtml(row.name)}</div>
+                                        ${row.meta ? `<div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">${escapeHtml(row.meta)}</div>` : ''}
+                                      </div>
                                     </div>
-                                    <div class="min-w-0 flex-1">
-                                      <div class="text-xs sm:text-sm font-bold text-[#181B24] leading-tight truncate">${escapeHtml(row.name)}</div>
-                                      ${row.meta ? `<div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">${escapeHtml(row.meta)}</div>` : ''}
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                      <span class="px-2.5 py-1 rounded-lg bg-[#1D202B] text-white text-xs font-extrabold whitespace-nowrap">${row.qty} шт.</span>
+                                      <span class="text-[11px] font-black text-[#6C7284] transition-transform duration-150 ${isRowOpen ? 'rotate-180' : ''}">▾</span>
                                     </div>
-                                  </div>
-                                  <span class="px-2.5 py-1 rounded-lg bg-[#1D202B] text-white text-xs font-extrabold whitespace-nowrap shrink-0">${row.qty} шт.</span>
+                                  </button>
+                                  ${isRowOpen ? `
+                                    <div class="px-3 py-2 bg-[#F8F9FD] border-t border-[#E6EAF4] space-y-1">
+                                      ${row.employees.map(emp => `
+                                        <div
+                                          onclick="event.stopPropagation(); goEmployeeDetail('${client.id}', '${emp.id}');"
+                                          class="flex items-center justify-between gap-2 py-1 px-1.5 rounded-lg hover:bg-white cursor-pointer transition text-xs"
+                                        >
+                                          <span class="font-semibold text-[#1E293B] truncate">${escapeHtml(emp.name)}</span>
+                                          <span class="font-extrabold text-[#475569] whitespace-nowrap shrink-0">${emp.qty} шт.</span>
+                                        </div>
+                                      `).join('')}
+                                    </div>
+                                  ` : ''}
                                 </div>
                               `;
                             }).join('')}

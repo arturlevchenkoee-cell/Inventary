@@ -2051,8 +2051,8 @@
                       >
                         ${pendingSummary.rows.length > 0 ? `
                           <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-[#E6EAF4]">
-                            <span class="text-[22px] font-extrabold uppercase tracking-wide text-[#6C7284] leading-tight">Итого нужно довезти</span>
-                            <span class="px-3.5 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-[22px] font-black leading-tight whitespace-nowrap shrink-0">${pendingSummary.totalUnits} шт.</span>
+                            <span class="text-[13px] font-extrabold uppercase tracking-wide text-[#6C7284] leading-tight">Итого нужно довезти</span>
+                            <span class="px-3.5 py-1 rounded-full bg-[#FEE2E2] text-[#B91C1C] text-[13px] font-black leading-tight whitespace-nowrap shrink-0">${pendingSummary.totalUnits} шт.</span>
                           </div>
                           <div class="space-y-2.5">
                             ${pendingSummary.rows.map(row => {
@@ -2067,17 +2067,17 @@
                                     class="w-full flex items-center justify-between gap-3 px-3.5 py-3 text-left hover:bg-[#F8F9FD] transition active:scale-[0.99]"
                                   >
                                     <div class="flex items-center gap-3 min-w-0 flex-1">
-                                      <div class="w-11 h-11 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] flex items-center justify-center p-1 shrink-0">
+                                      <div class="w-9 h-9 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] flex items-center justify-center p-1 shrink-0">
                                         ${getStudioEquipmentArtworkSVG(iconKind)}
                                       </div>
                                       <div class="min-w-0 flex-1">
-                                        <div class="text-[24px] sm:text-[28px] font-bold text-[#181B24] leading-tight break-words">${escapeHtml(row.name)}</div>
-                                        ${row.meta ? `<div class="text-[22px] font-semibold text-[#6C7284] leading-tight mt-0.5 break-words">${escapeHtml(row.meta)}</div>` : ''}
+                                        <div class="text-[15px] sm:text-[16px] font-bold text-[#181B24] leading-tight break-words">${escapeHtml(row.name)}</div>
+                                        ${row.meta ? `<div class="text-[13px] font-semibold text-[#6C7284] leading-tight mt-0.5 break-words">${escapeHtml(row.meta)}</div>` : ''}
                                       </div>
                                     </div>
                                     <div class="flex items-center gap-2 shrink-0">
-                                      <span class="px-3 py-1.5 rounded-xl bg-[#1D202B] text-white text-[24px] font-extrabold leading-none whitespace-nowrap">${row.qty} шт.</span>
-                                      <span class="w-8 h-8 rounded-full bg-[#F4F6FB] border border-[#E2E6F2] text-[#475569] flex items-center justify-center text-base font-black transition-transform duration-200 ${isItemOpen ? 'rotate-180' : ''}">▾</span>
+                                      <span class="px-3 py-1.5 rounded-xl bg-[#1D202B] text-white text-[14px] font-extrabold leading-none whitespace-nowrap">${row.qty} шт.</span>
+                                      <span class="w-6 h-6 rounded-full bg-[#F4F6FB] border border-[#E2E6F2] text-[#475569] flex items-center justify-center text-xs font-black transition-transform duration-200 ${isItemOpen ? 'rotate-180' : ''}">▾</span>
                                     </div>
                                   </button>
                                   ${isItemOpen ? `
@@ -2088,8 +2088,8 @@
                                           onclick="event.stopPropagation(); openEmployeeDetail('${empRow.id}');"
                                           class="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-white hover:bg-[#EEF6FF] border border-[#E2E6F2] hover:border-[#93C5FD] text-left transition active:scale-[0.99]"
                                         >
-                                          <span class="text-[24px] font-bold text-[#0070D1] leading-tight truncate">${escapeHtml(empRow.name)}</span>
-                                          <span class="text-[22px] font-extrabold text-[#181B24] whitespace-nowrap shrink-0">${empRow.qty} шт. ›</span>
+                                          <span class="text-[14px] font-bold text-[#0070D1] leading-tight truncate">${escapeHtml(empRow.name)}</span>
+                                          <span class="text-[13px] font-extrabold text-[#181B24] whitespace-nowrap shrink-0">${empRow.qty} шт. ›</span>
                                         </button>
                                       `).join('')}
                                     </div>
@@ -2099,12 +2099,12 @@
                             }).join('')}
                           </div>
                           ${pendingSummary.flaggedWithoutItems > 0 ? `
-                            <div class="text-[22px] font-semibold text-[#B91C1C] leading-snug pt-1">
+                            <div class="text-[13px] font-semibold text-[#B91C1C] leading-snug pt-1">
                               + ещё ${formatRuCount(pendingSummary.flaggedWithoutItems, 'сотрудник', 'сотрудника', 'сотрудников')} со статусом «Довезти» без списка позиций
                             </div>
                           ` : ''}
                         ` : `
-                          <div class="text-[24px] font-semibold text-[#6C7284] text-center py-2 leading-snug">
+                          <div class="text-[14px] font-semibold text-[#6C7284] text-center py-2 leading-snug">
                             ${hasPending ? 'Отмечено «Довезти», но конкретные позиции не добавлены' : 'Все позиции выданы — довоз не требуется'}
                           </div>
                         `}

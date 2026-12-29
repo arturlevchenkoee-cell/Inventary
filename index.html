@@ -612,7 +612,92 @@
         font-size: 11px !important;
       }
     }
-  </style>
+  
+    /* Flat Inventory List Buttons */
+    .inv-picker-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .inv-flat-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #F8F9FD;
+      border: 1.5px solid #E6EAF4;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 0.12s ease, border-color 0.12s ease, transform 0.1s ease;
+    }
+    .inv-flat-btn:hover {
+      background: #FFFFFF;
+      border-color: #CBD2E6;
+    }
+    .inv-flat-btn:active {
+      transform: scale(0.99);
+    }
+    .inv-flat-btn.is-selected {
+      background: #EEF2FF;
+      border-color: #1D202B;
+      box-shadow: 0 0 0 1px #1D202B;
+    }
+    .inv-icon-edit-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: #FFFFFF;
+      border: 1px solid #E2E6F2;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      shrink: 0;
+      transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+    }
+    .inv-icon-edit-btn:hover {
+      background: #1D202B;
+      border-color: #1D202B;
+      color: #FFFFFF;
+    }
+    .emp-status-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border-radius: 9999px;
+      padding: 4px 24px 4px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      cursor: pointer;
+      outline: none;
+      border: 1px solid transparent;
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 10px 10px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    }
+    .emp-status-working {
+      background-color: #DCFCE7;
+      color: #15803D;
+      border-color: #86EFAC;
+    }
+    .emp-status-left {
+      background-color: #DBEAFE;
+      color: #1D4ED8;
+      border-color: #93C5FD;
+    }
+    .emp-status-fired {
+      background-color: #FEE2E2;
+      color: #B91C1C;
+      border-color: #FCA5A5;
+    }
+</style>
 </head>
 <body class="antialiased selection:bg-[#1D202B] selection:text-white">
   <div id="splashScreen" onclick="dismissSplash()" class="splash-screen" aria-label="Загрузка Hansavest">
@@ -658,6 +743,7 @@
   <input id="customFileInput" type="file" accept="image/*,.pdf,.doc,.docx" class="hidden" />
   <input id="clientPhotoInput" type="file" accept="image/*" class="hidden" />
   <input id="equipTilePhotoInput" type="file" accept="image/*" class="hidden" />
+  <input id="invItemIconInput" type="file" accept="image/*" class="hidden" />
   <input id="backupJsonInput" type="file" accept=".json,application/json" class="hidden" />
 
   <div id="modalClient" class="fixed inset-0 z-40 hidden items-center justify-center bg-black/45 p-4">
@@ -719,10 +805,14 @@
       </div>
 
       <div class="py-3.5 border-b border-[#ECEEF7] space-y-3 no-print">
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
           <div>
             <label class="block text-[11px] font-bold text-[#6C7284] mb-1">Завод / клиент</label>
-            <select id="reportClientSelect" onchange="renderReportPreview()" class="w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24]"></select>
+            <select id="reportClientSelect" onchange="onReportClientChange()" class="w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24]"></select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-bold text-[#6C7284] mb-1">Сотрудник</label>
+            <select id="reportEmployeeSelect" onchange="renderReportPreview()" class="w-full h-10 px-3 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24]"></select>
           </div>
           <div>
             <label class="block text-[11px] font-bold text-[#6C7284] mb-1">Период отчета</label>
@@ -1010,7 +1100,7 @@
             </div>
             <div class="text-xs font-extrabold text-[#181B24] mb-1">Выберите инвентарь или экипировку</div>
             <div class="inv-picker-section-title">Популярное</div>
-            <div id="invInlinePickerGrid" class="inv-picker-grid-2col max-h-64 overflow-y-auto pr-0.5" style="-webkit-overflow-scrolling: touch;"></div>
+            <div id="invInlinePickerGrid" class="inv-picker-list max-h-64 overflow-y-auto pr-0.5" style="-webkit-overflow-scrolling: touch;"></div>
             <div id="invCustomNameWrap" class="hidden mt-3 pt-3 border-t border-[#ECEEF7]">
               <label class="block text-[11px] font-bold text-[#6C7284] mb-1">Своё наименование</label>
               <input id="invNameField" type="text" autocomplete="off" placeholder="Введите своё наименование..." class="w-full h-11 px-3.5 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold focus:outline-none focus:border-[#1D202B]" />
@@ -1063,7 +1153,7 @@
       </div>
       <div class="overflow-y-auto flex-1 pr-0.5" style="-webkit-overflow-scrolling: touch; overscroll-behavior: contain;">
         <div class="text-xs font-extrabold uppercase tracking-wider text-[#6C7284] mb-2.5">Выберите инвентарь или экипировку</div>
-        <div id="invPickerGrid" class="inv-picker-grid"></div>
+        <div id="invPickerGrid" class="inv-picker-list"></div>
       </div>
     </div>
   </div>
@@ -1628,6 +1718,19 @@
       if (!rawState.hiddenSuggestions || typeof rawState.hiddenSuggestions !== 'object') {
         rawState.hiddenSuggestions = { role: [], address: [], workplaceNote: [], invName: [] };
       }
+      if (!rawState.customInvIcons || typeof rawState.customInvIcons !== 'object') {
+        rawState.customInvIcons = {};
+      }
+      for (const client of rawState.clients) {
+        if (Array.isArray(client.employees)) {
+          for (const emp of client.employees) {
+            if (!emp.workStatus || !['working', 'left', 'fired'].includes(emp.workStatus)) {
+              emp.workStatus = 'working';
+            }
+          }
+          client.employees.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru', { sensitivity: 'base' }));
+        }
+      }
       const dedupList = (arr) => {
         const seen = new Set();
         const out = [];
@@ -1796,6 +1899,61 @@
       }
       return { client: null, emp: null };
     }
+
+    function getEmployeeWorkStatusMeta(status) {
+      if (status === 'left') return { value: 'left', label: 'Уехал', cls: 'emp-status-left' };
+      if (status === 'fired') return { value: 'fired', label: 'Уволен', cls: 'emp-status-fired' };
+      return { value: 'working', label: 'Работает', cls: 'emp-status-working' };
+    }
+
+    function setEmployeeWorkStatus(empId, newStatus) {
+      const { emp } = findEmployee(empId);
+      if (!emp) return;
+      emp.workStatus = ['working', 'left', 'fired'].includes(newStatus) ? newStatus : 'working';
+      persistState();
+      renderAll();
+      const meta = getEmployeeWorkStatusMeta(emp.workStatus);
+      showToast(`${emp.name}: статус «${meta.label}»`);
+    }
+
+    function sortEmployeesAlpha(list) {
+      return [...(list || [])].sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru', { sensitivity: 'base' }));
+    }
+
+    function renderInvItemIcon(itemValue, fallbackArt) {
+      const key = String(itemValue || '').trim().toLowerCase();
+      const customUrl = state.data.customInvIcons && state.data.customInvIcons[key];
+      if (customUrl) {
+        return `<img src="${customUrl}" alt="" class="w-full h-full object-contain rounded-lg" />`;
+      }
+      return getStudioEquipmentArtworkSVG(fallbackArt);
+    }
+
+    let pendingInvIconKey = null;
+    function triggerInvItemIconUpload(itemValue) {
+      pendingInvIconKey = String(itemValue || '').trim().toLowerCase();
+      if (!pendingInvIconKey) return;
+      const inp = document.getElementById('invItemIconInput');
+      if (!inp) return;
+      inp.value = '';
+      inp.click();
+    }
+
+    document.getElementById('invItemIconInput')?.addEventListener('change', async function () {
+      if (!pendingInvIconKey || !this.files?.length) return;
+      const dataUrl = await compressImage(this.files[0], 320, 0.85);
+      if (!state.data.customInvIcons || typeof state.data.customInvIcons !== 'object') {
+        state.data.customInvIcons = {};
+      }
+      state.data.customInvIcons[pendingInvIconKey] = dataUrl;
+      persistState();
+      const curName = document.getElementById('invNameField')?.value || '';
+      updateInvSelectedBar(curName);
+      renderInlineInventoryPicker(curName);
+      renderInventoryPickerGrid(document.getElementById('invPickerSearch')?.value || '');
+      showToast('Иконка инвентаря обновлена');
+      pendingInvIconKey = null;
+    });
 
     function isEmployeePendingDelivery(emp) {
       if (!emp) return false;
@@ -2274,14 +2432,14 @@
       const pendingCnt = list.filter(e => isEmployeePendingDelivery(e)).length;
       const doneCnt = list.length - pendingCnt;
       const q = state.empSearch.trim().toLowerCase();
-      const filtered = list.filter(emp => {
+      const filtered = sortEmployeesAlpha(list.filter(emp => {
         const pending = isEmployeePendingDelivery(emp);
         if (state.empStatusFilter === 'delivery' && !pending) return false;
         if (state.empStatusFilter === 'done' && pending) return false;
         if (!q) return true;
-        const searchable = [emp.name, emp.role, emp.workplaceNote, emp.address, ...(emp.phones || []), ...(emp.purchased || []).map(i => i.name), ...(emp.toDeliver || []).map(i => i.name)].join(' ').toLowerCase();
+        const searchable = [emp.name, emp.workplaceNote, emp.address, ...(emp.phones || []), ...(emp.purchased || []).map(i => i.name), ...(emp.toDeliver || []).map(i => i.name)].join(' ').toLowerCase();
         return searchable.includes(q);
-      });
+      }));
 
       const geoDisplay = getClientGeoDisplay(client);
 
@@ -2358,10 +2516,17 @@
                       <span>Удалить</span>
                     </button>
                   </div>
-                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content ${urgent ? 'hv-card-urgent' : 'hv-card hv-card-hover'} p-5 sm:p-6 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]">
-                    <div class="min-w-0 flex-1">
+                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content ${urgent ? 'hv-card-urgent' : 'hv-card hv-card-hover'} relative overflow-hidden pl-5 pr-5 py-4 sm:py-5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]">
+                    <span class="absolute left-0 top-0 bottom-0 w-1.5 ${urgent ? 'bg-[#DC2626]' : 'bg-[#22C55E]'}"></span>
+                    <div class="min-w-0 flex-1 space-y-1.5">
                       <div class="text-lg sm:text-2xl font-extrabold text-[#181B24] truncate">${escapeHtml(emp.name)}</div>
-                      <div class="text-sm sm:text-base font-medium text-[#6C7284] truncate mt-0.5">${escapeHtml(emp.role || 'Сотрудник')}</div>
+                      <div onclick="event.stopPropagation();" class="inline-flex items-center">
+                        <select onchange="setEmployeeWorkStatus('${emp.id}', this.value)" class="emp-status-select ${getEmployeeWorkStatusMeta(emp.workStatus).cls}">
+                          <option value="working" ${(emp.workStatus || 'working') === 'working' ? 'selected' : ''}>Работает</option>
+                          <option value="left" ${emp.workStatus === 'left' ? 'selected' : ''}>Уехал</option>
+                          <option value="fired" ${emp.workStatus === 'fired' ? 'selected' : ''}>Уволен</option>
+                        </select>
+                      </div>
                     </div>
                     <span class="text-xl font-bold text-[#6C7284] shrink-0">›</span>
                   </div>
@@ -2445,9 +2610,15 @@
 
           <div onclick="openEmployeeModal('${emp.id}')" role="button" tabindex="0" title="Нажмите, чтобы изменить карточку сотрудника" class="hv-card hv-card-hover px-4 py-4 sm:px-6 sm:py-5 flex items-center gap-3.5 sm:gap-4 cursor-pointer active:scale-[0.99]">
             <span class="w-1.5 self-stretch min-h-[54px] rounded-full shrink-0 ${pending ? 'bg-[#DC2626]' : 'bg-[#22C55E]'}"></span>
-            <div class="min-w-0 flex-1">
+            <div class="min-w-0 flex-1 space-y-1.5">
               <h1 class="emp-single-line-name" title="${escapeHtml(emp.name)}">${escapeHtml(emp.name)}</h1>
-              <div class="text-base sm:text-xl font-bold text-[#6C7284] mt-0.5 leading-snug truncate">${escapeHtml(emp.role || 'Должность не указана')}</div>
+              <div onclick="event.stopPropagation();" class="inline-flex items-center">
+                <select onchange="setEmployeeWorkStatus('${emp.id}', this.value)" class="emp-status-select ${getEmployeeWorkStatusMeta(emp.workStatus).cls}">
+                  <option value="working" ${(emp.workStatus || 'working') === 'working' ? 'selected' : ''}>Работает</option>
+                  <option value="left" ${emp.workStatus === 'left' ? 'selected' : ''}>Уехал</option>
+                  <option value="fired" ${emp.workStatus === 'fired' ? 'selected' : ''}>Уволен</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -3522,15 +3693,18 @@
           if (oldClient && oldClient.id !== targetClientId) {
             oldClient.employees = oldClient.employees.filter(x => x.id !== empId);
             const newClient = findClient(targetClientId);
-            if (newClient) newClient.employees.unshift(emp);
+            if (newClient) { newClient.employees.push(emp); newClient.employees = sortEmployeesAlpha(newClient.employees); }
             state.selectedClientId = targetClientId;
+          } else if (oldClient) {
+            oldClient.employees = sortEmployeesAlpha(oldClient.employees);
           }
         }
         showToast('Карточка сохранена');
       } else {
         const targetClient = findClient(targetClientId) || state.data.clients[0];
         if (!targetClient) return;
-        targetClient.employees.unshift({ id: generateId('emp'), ...payload, purchased: [], toDeliver: [], gearPhotos: [] });
+        targetClient.employees.push({ id: generateId('emp'), ...payload, workStatus: 'working', purchased: [], toDeliver: [], gearPhotos: [] });
+        targetClient.employees = sortEmployeesAlpha(targetClient.employees);
         state.selectedClientId = targetClient.id;
         showToast(`Сотрудник ${name} добавлен`);
       }
@@ -3959,27 +4133,32 @@
         : allItems;
 
       const cardsHtml = filtered.map(it => `
-        <button type="button" class="inv-picker-card select-none" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" data-tile-value="${escapeHtml(it.value)}" data-tile-title="${escapeHtml(it.title)}">
-          <div class="inv-picker-icon">${getStudioEquipmentArtworkSVG(it.art)}</div>
-          <div class="inv-picker-card-text">
-            <div class="inv-picker-card-title">${escapeHtml(it.title)}</div>
-            <div class="inv-picker-card-sub">${escapeHtml(it.sub)}</div>
+        <div class="inv-flat-btn select-none" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" data-tile-value="${escapeHtml(it.value)}" data-tile-title="${escapeHtml(it.title)}">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="inv-picker-icon">${renderInvItemIcon(it.value, it.art)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-[#181B24] leading-tight truncate">${escapeHtml(it.title)}</div>
+              <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">${escapeHtml(it.sub)}</div>
+            </div>
           </div>
-        </button>
+          <button type="button" onclick="event.stopPropagation(); triggerInvItemIconUpload(${JSON.stringify(it.value).replace(/"/g, '&quot;')});" title="Изменить фото иконки" class="inv-icon-edit-btn shrink-0">📷</button>
+        </div>
       `).join('');
 
       const otherCard = `
-        <button type="button" class="inv-picker-card" onclick="selectInventoryFromPicker('__custom__')">
-          <div class="inv-picker-icon text-2xl font-bold text-[#181B24]">+</div>
-          <div class="inv-picker-card-text">
-            <div class="inv-picker-card-title">Прочее / Своё</div>
-            <div class="inv-picker-card-sub">Добавить своё</div>
+        <button type="button" class="inv-flat-btn" onclick="selectInventoryFromPicker('__custom__')">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="inv-picker-icon text-xl font-bold text-[#181B24]">+</div>
+            <div class="min-w-0 flex-1 text-left">
+              <div class="text-sm font-extrabold text-[#181B24] leading-tight truncate">Прочее / Своё</div>
+              <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">Добавить своё</div>
+            </div>
           </div>
         </button>
       `;
 
       grid.innerHTML = cardsHtml + otherCard;
-      bindTileLongPress(grid, '.inv-picker-card[data-tile-value]', (val) => selectInventoryFromPicker(val));
+      bindTileLongPress(grid, '.inv-flat-btn[data-tile-value]', (val) => selectInventoryFromPicker(val));
     }
 
     function selectInventoryFromPicker(val) {
@@ -4080,12 +4259,12 @@
       if (found) {
         titleEl.textContent = found.title;
         subEl.textContent = found.sub;
-        iconEl.innerHTML = getStudioEquipmentArtworkSVG(found.art);
+        iconEl.innerHTML = renderInvItemIcon(found.value, found.art);
       } else {
         const meta = resolveEquipmentSearchMeta(clean);
         titleEl.textContent = clean;
         subEl.textContent = 'Своё наименование';
-        iconEl.innerHTML = getStudioEquipmentArtworkSVG(meta.fallback);
+        iconEl.innerHTML = renderInvItemIcon(clean, meta.fallback);
       }
     }
 
@@ -4101,26 +4280,31 @@
       const cardsHtml = filtered.map(it => {
         const active = curLow && it.value.toLowerCase() === curLow ? ' is-selected' : '';
         return `
-          <button type="button" class="inv-picker-tile${active} select-none" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" data-tile-value="${escapeHtml(it.value)}" data-tile-title="${escapeHtml(it.title)}">
-            <div class="inv-picker-icon">${getStudioEquipmentArtworkSVG(it.art)}</div>
-            <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-extrabold text-[#181B24] leading-tight truncate">${escapeHtml(it.title)}</div>
-              <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">${escapeHtml(it.sub)}</div>
+          <div class="inv-flat-btn${active} select-none" style="-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;" data-tile-value="${escapeHtml(it.value)}" data-tile-title="${escapeHtml(it.title)}">
+            <div class="flex items-center gap-3 min-w-0 flex-1">
+              <div class="inv-picker-icon">${renderInvItemIcon(it.value, it.art)}</div>
+              <div class="min-w-0 flex-1">
+                <div class="text-sm font-extrabold text-[#181B24] leading-tight truncate">${escapeHtml(it.title)}</div>
+                <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">${escapeHtml(it.sub)}</div>
+              </div>
             </div>
-          </button>
+            <button type="button" onclick="event.stopPropagation(); triggerInvItemIconUpload(${JSON.stringify(it.value).replace(/"/g, '&quot;')});" title="Изменить фото иконки" class="inv-icon-edit-btn shrink-0">📷</button>
+          </div>
         `;
       }).join('');
       const otherCard = `
-        <button type="button" class="inv-picker-tile" onclick="selectInventoryFromInlinePicker('__custom__')">
-          <div class="inv-picker-icon text-xl font-bold text-[#181B24]">+</div>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs sm:text-sm font-extrabold text-[#181B24] leading-tight truncate">Прочее / Своё</div>
-            <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">Добавить своё</div>
+        <button type="button" class="inv-flat-btn" onclick="selectInventoryFromInlinePicker('__custom__')">
+          <div class="flex items-center gap-3 min-w-0 flex-1">
+            <div class="inv-picker-icon text-xl font-bold text-[#181B24]">+</div>
+            <div class="min-w-0 flex-1 text-left">
+              <div class="text-sm font-extrabold text-[#181B24] leading-tight truncate">Прочее / Своё</div>
+              <div class="text-[11px] font-semibold text-[#6C7284] leading-tight mt-0.5 truncate">Добавить своё</div>
+            </div>
           </div>
         </button>
       `;
       grid.innerHTML = cardsHtml + otherCard;
-      bindTileLongPress(grid, '.inv-picker-tile[data-tile-value]', (val) => selectInventoryFromInlinePicker(val));
+      bindTileLongPress(grid, '.inv-flat-btn[data-tile-value]', (val) => selectInventoryFromInlinePicker(val));
     }
 
     function selectInventoryFromInlinePicker(val) {
@@ -4429,7 +4613,35 @@
       return { months, years };
     }
 
-    function openReportModal(defaultClientId = null) {
+    function populateReportEmployeeSelect(selectedEmpId = null) {
+      const clientId = document.getElementById('reportClientSelect')?.value || '__all__';
+      const empSel = document.getElementById('reportEmployeeSelect');
+      if (!empSel) return;
+      const targetClients = clientId === '__all__'
+        ? (state.data.clients || [])
+        : (state.data.clients || []).filter(c => c.id === clientId);
+      const emps = [];
+      for (const c of targetClients) {
+        for (const e of sortEmployeesAlpha(c.employees || [])) {
+          emps.push({ id: e.id, name: e.name, clientName: c.name });
+        }
+      }
+      emps.sort((a, b) => (a.name || '').localeCompare(b.name || '', 'ru', { sensitivity: 'base' }));
+      empSel.innerHTML = `<option value="__all__">Все сотрудники (${emps.length})</option>` +
+        emps.map(e => `<option value="${escapeHtml(e.id)}">${escapeHtml(e.name)}${clientId === '__all__' ? ` (${escapeHtml(e.clientName)})` : ''}</option>`).join('');
+      if (selectedEmpId && emps.some(e => e.id === selectedEmpId)) {
+        empSel.value = selectedEmpId;
+      } else {
+        empSel.value = '__all__';
+      }
+    }
+
+    function onReportClientChange() {
+      populateReportEmployeeSelect('__all__');
+      renderReportPreview();
+    }
+
+    function openReportModal(defaultClientId = null, defaultEmpId = null) {
       const clientSel = document.getElementById('reportClientSelect');
       const monthSel = document.getElementById('reportMonthSelect');
       const yearSel = document.getElementById('reportYearSelect');
@@ -4447,6 +4659,8 @@
       } else {
         clientSel.value = '__all__';
       }
+
+      populateReportEmployeeSelect(defaultEmpId || '__all__');
 
       const { months, years } = collectAvailableMonthsAndYears();
       monthSel.innerHTML = months.map(m => `<option value="${m}">${escapeHtml(formatMonthKeyTitle(m))}</option>`).join('');
@@ -4468,6 +4682,7 @@
 
     function buildReportData() {
       const clientId = document.getElementById('reportClientSelect')?.value || '__all__';
+      const empId = document.getElementById('reportEmployeeSelect')?.value || '__all__';
       const periodMode = document.getElementById('reportPeriodMode')?.value || 'month';
       const selectedMonth = document.getElementById('reportMonthSelect')?.value || getCurrentMonthKey();
       const selectedYear = document.getElementById('reportYearSelect')?.value || String(new Date().getFullYear());
@@ -4488,9 +4703,14 @@
         ? (state.data.clients || [])
         : (state.data.clients || []).filter(c => c.id === clientId);
 
-      const clientLabel = clientId === '__all__'
+      let subjectLabel = clientId === '__all__'
         ? 'Все заводы'
         : (targetClients[0]?.name || 'Не выбран');
+
+      if (empId !== '__all__') {
+        const { emp } = findEmployee(empId);
+        if (emp) subjectLabel = `${emp.name}`;
+      }
 
       const matchesPeriod = (mk) => {
         if (periodMode === 'all') return true;
@@ -4506,11 +4726,15 @@
       };
 
       const rows = [];
+      const groups = [];
       const summaryMap = new Map();
       let totalQty = 0;
 
       for (const client of targetClients) {
-        for (const emp of client.employees || []) {
+        const emps = sortEmployeesAlpha(client.employees || []);
+        for (const emp of emps) {
+          if (empId !== '__all__' && emp.id !== empId) continue;
+          const empItems = [];
           if (statusFilter === 'purchased' || statusFilter === 'both') {
             for (const it of emp.purchased || []) {
               const mk = it.monthKey || getCurrentMonthKey();
@@ -4519,7 +4743,6 @@
               const row = {
                 clientName: client.name,
                 empName: emp.name,
-                empRole: emp.role || '',
                 itemName: it.name || '',
                 meta: it.meta || '',
                 qty,
@@ -4528,6 +4751,7 @@
                 monthTitle: formatMonthKeyTitle(mk)
               };
               rows.push(row);
+              empItems.push(row);
               totalQty += qty;
               const sKey = `${row.itemName.toLowerCase()}||${row.meta.toLowerCase()}`;
               if (summaryMap.has(sKey)) summaryMap.get(sKey).qty += qty;
@@ -4540,7 +4764,6 @@
               const row = {
                 clientName: client.name,
                 empName: emp.name,
-                empRole: emp.role || '',
                 itemName: it.name || '',
                 meta: it.meta || '',
                 qty,
@@ -4549,17 +4772,21 @@
                 monthTitle: 'Ожидает выдачи'
               };
               rows.push(row);
+              empItems.push(row);
               totalQty += qty;
               const sKey = `${row.itemName.toLowerCase()}||${row.meta.toLowerCase()}`;
               if (summaryMap.has(sKey)) summaryMap.get(sKey).qty += qty;
               else summaryMap.set(sKey, { name: row.itemName, meta: row.meta, qty });
             }
           }
+          if (empItems.length > 0) {
+            groups.push({ clientName: client.name, empName: emp.name, items: empItems });
+          }
         }
       }
 
       const summary = Array.from(summaryMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'ru'));
-      return { clientLabel, periodLabel, statusFilter, rows, summary, totalQty };
+      return { clientLabel: subjectLabel, periodLabel, statusFilter, rows, groups, summary, totalQty };
     }
 
     function renderReportPreview() {
@@ -4572,7 +4799,7 @@
         area.innerHTML = `
           <div class="p-8 rounded-2xl bg-[#F8F9FD] border border-[#E2E6F2] text-center">
             <div class="text-base font-bold text-[#181B24]">За выбранный период записей не найдено</div>
-            <div class="text-xs text-[#6C7284] mt-1">Попробуйте выбрать другой месяц, год или «За всё время».</div>
+            <div class="text-xs text-[#6C7284] mt-1">Попробуйте выбрать другой месяц, год, сотрудника или «За всё время».</div>
           </div>
         `;
         return;
@@ -4598,10 +4825,10 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-[#ECEEF7]">
-              ${data.rows.map(r => `
+              ${data.groups.map(g => g.items.map((r, idx) => `
                 <tr class="hover:bg-[#F8F9FD]">
-                  <td class="px-3 py-2 font-semibold text-[#181B24]">${escapeHtml(r.clientName)}</td>
-                  <td class="px-3 py-2 font-bold text-[#181B24]">${escapeHtml(r.empName)}${r.empRole ? `<div class="text-[10px] font-medium text-[#6C7284]">${escapeHtml(r.empRole)}</div>` : ''}</td>
+                  ${idx === 0 ? `<td rowspan="${g.items.length}" class="px-3 py-2 font-semibold text-[#181B24] align-top border-r border-[#ECEEF7]">${escapeHtml(g.clientName)}</td>` : ''}
+                  ${idx === 0 ? `<td rowspan="${g.items.length}" class="px-3 py-2 font-extrabold text-[#181B24] align-top border-r border-[#ECEEF7]">${escapeHtml(g.empName)}</td>` : ''}
                   <td class="px-3 py-2 font-semibold text-[#181B24]">${escapeHtml(r.itemName)}</td>
                   <td class="px-3 py-2 text-[#475569]">${escapeHtml(r.meta || '—')}</td>
                   <td class="px-3 py-2 text-center font-extrabold text-[#181B24]">${r.qty}</td>
@@ -4610,7 +4837,7 @@
                   </td>
                   <td class="px-3 py-2 text-[#475569] whitespace-nowrap">${escapeHtml(r.monthTitle)}</td>
                 </tr>
-              `).join('')}
+              `).join('')).join('')}
             </tbody>
           </table>
         </div>
@@ -4639,16 +4866,20 @@
         showToast('Библиотека Excel ещё загружается, попробуйте снова');
         return;
       }
-      const detailRows = data.rows.map(r => ({
-        'Завод': r.clientName,
-        'Сотрудник': r.empName,
-        'Должность': r.empRole,
-        'Позиция': r.itemName,
-        'Размер / примечание': r.meta,
-        'Количество (шт.)': r.qty,
-        'Статус': r.status,
-        'Месяц': r.monthTitle
-      }));
+      const detailRows = [];
+      for (const g of data.groups) {
+        g.items.forEach((r, idx) => {
+          detailRows.push({
+            'Завод': idx === 0 ? g.clientName : '',
+            'Сотрудник': idx === 0 ? g.empName : '',
+            'Позиция': r.itemName,
+            'Размер / примечание': r.meta,
+            'Количество (шт.)': r.qty,
+            'Статус': r.status,
+            'Месяц': r.monthTitle
+          });
+        });
+      }
       const summaryRows = data.summary.map(s => ({
         'Позиция': s.name,
         'Размер / примечание': s.meta,
@@ -4658,7 +4889,7 @@
 
       const wb = XLSX.utils.book_new();
       const ws1 = XLSX.utils.json_to_sheet(detailRows);
-      ws1['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 20 }, { wch: 28 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
+      ws1['!cols'] = [{ wch: 16 }, { wch: 24 }, { wch: 28 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 16 }];
       XLSX.utils.book_append_sheet(wb, ws1, 'Выдача по сотрудникам');
 
       const ws2 = XLSX.utils.json_to_sheet(summaryRows);

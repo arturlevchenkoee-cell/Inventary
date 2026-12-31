@@ -354,6 +354,14 @@
       background: #DC2626;
       border-radius: var(--radius-card);
       z-index: 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease;
+    }
+    .swipe-row.is-swiping .swipe-action-bg,
+    .swipe-row.is-open .swipe-action-bg {
+      opacity: 1;
+      pointer-events: auto;
     }
     .swipe-delete-btn {
       width: 96px;
@@ -683,209 +691,21 @@
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
     }
     .emp-status-working {
-      background-color: #DCFCE7;
-      color: #15803D;
-      border-color: #86EFAC;
+      background-color: #DCFCE7 !important;
+      color: #15803D !important;
+      border-color: #86EFAC !important;
     }
     .emp-status-left {
-      background-color: #DBEAFE;
-      color: #1D4ED8;
-      border-color: #93C5FD;
+      background-color: #DBEAFE !important;
+      color: #1D4ED8 !important;
+      border-color: #93C5FD !important;
     }
     .emp-status-fired {
-      background-color: #FEE2E2;
-      color: #B91C1C;
-      border-color: #FCA5A5;
+      background-color: #FEE2E2 !important;
+      color: #B91C1C !important;
+      border-color: #FCA5A5 !important;
     }
-
-    /* === NEW CLIENT BANNER CARDS (Ref photo 1) === */
-    .hv-client-banner-card {
-      background: #FFFFFF;
-      border-radius: 24px;
-      border: 1.5px solid #E5EAF4;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
-      overflow: hidden;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-    .hv-client-banner-card:hover {
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.12);
-      border-color: #CBD5E1;
-    }
-    .hv-client-banner-hero {
-      position: relative;
-      min-height: 112px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      overflow: hidden;
-      background: linear-gradient(125deg, #0D1E3A 0%, #163058 55%, #1E3A6D 100%);
-    }
-    .hv-client-banner-hero-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: right center;
-      pointer-events: none;
-    }
-    .hv-client-banner-hero-overlay {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(8, 22, 48, 0.92) 0%, rgba(10, 28, 58, 0.78) 42%, rgba(10, 28, 58, 0.18) 100%);
-      pointer-events: none;
-    }
-    .hv-client-banner-footer {
-      background: #FFFFFF;
-      padding: 11px 16px;
-      display: grid;
-      grid-template-columns: 1fr auto auto;
-      align-items: center;
-      gap: 10px;
-      border-top: 1px solid #EDF1F7;
-    }
-    .hv-client-arrow-circle {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: 1.5px solid #D5DCEB;
-      background: #FFFFFF;
-      color: #1E293B;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: 800;
-      line-height: 1;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
-      transition: transform 0.18s ease, background 0.18s ease;
-    }
-
-    /* === NEW EMPLOYEE URGENCY CARDS (Ref photo 3) === */
-    .hv-emp-card-v2 {
-      position: relative;
-      background: #FFFFFF;
-      border-radius: 26px;
-      border: 1.5px solid #E5EAF4;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.065);
-      overflow: hidden;
-      padding: 18px 18px 16px 22px;
-      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
-    }
-    .hv-emp-card-v2:hover {
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.10);
-    }
-    .hv-emp-card-stripe {
-      position: absolute;
-      left: 0;
-      top: 0;
-      bottom: 0;
-      width: 7px;
-    }
-    .hv-emp-card-wave {
-      position: absolute;
-      right: -10px;
-      bottom: -8px;
-      width: 68%;
-      height: 82px;
-      pointer-events: none;
-      opacity: 0.72;
-    }
-    .hv-emp-divider-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 13px 0 12px;
-      position: relative;
-      z-index: 1;
-    }
-    .hv-emp-divider-line {
-      flex: 1;
-      height: 2.5px;
-      border-radius: 999px;
-    }
-    .hv-emp-inv-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 14px;
-      border-radius: 999px;
-      background: #F4FFF6;
-      border: 1.5px solid #D1FAE5;
-      font-size: 13.5px;
-      font-weight: 800;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
-      white-space: nowrap;
-    }
-    .hv-emp-chip-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 6px 13px;
-      border-radius: 999px;
-      font-size: 12.5px;
-      font-weight: 800;
-      border: 1.5px solid transparent;
-      white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-    }
-    .hv-emp-status-pill {
-      appearance: none;
-      -webkit-appearance: none;
-      border-radius: 999px;
-      padding: 6px 30px 6px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      border: 1.5px solid transparent;
-      cursor: pointer;
-      outline: none;
-      background-repeat: no-repeat;
-      background-position: right 10px center;
-      background-size: 14px 14px;
-    }
-
-    /* Urgency Themes: green (<2 mo), amber (2-5 mo), red (5+ mo) */
-    .emp-theme-green .hv-emp-card-stripe { background: linear-gradient(180deg, #00A800 0%, #00C800 100%); }
-    .emp-theme-green .hv-emp-divider-line.left { background: linear-gradient(90deg, rgba(0, 190, 0, 0.08) 0%, #16C60C 100%); }
-    .emp-theme-green .hv-emp-divider-line.right { background: linear-gradient(90deg, #16C60C 0%, rgba(0, 190, 0, 0.08) 100%); }
-    .emp-theme-green .hv-emp-inv-pill { background: #F0FDF4; border-color: #BBF7D0; color: #14532D; }
-    .emp-theme-green .hv-emp-inv-pill svg { color: #15803D; }
-    .emp-theme-green .hv-emp-chip-pill { background: #E9FDE9; border-color: #A7F3A7; color: #0B6B16; }
-    .emp-theme-green .hv-emp-status-pill {
-      background-color: #E9FDE9;
-      border-color: #86EF86;
-      color: #0B6B16;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230B6B16' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    }
-
-    .emp-theme-amber .hv-emp-card-stripe { background: linear-gradient(180deg, #D97706 0%, #F59E0B 100%); }
-    .emp-theme-amber .hv-emp-divider-line.left { background: linear-gradient(90deg, rgba(245, 158, 11, 0.08) 0%, #F59E0B 100%); }
-    .emp-theme-amber .hv-emp-divider-line.right { background: linear-gradient(90deg, #F59E0B 0%, rgba(245, 158, 11, 0.08) 100%); }
-    .emp-theme-amber .hv-emp-inv-pill { background: #FFFBEB; border-color: #FDE68A; color: #78350F; }
-    .emp-theme-amber .hv-emp-inv-pill svg { color: #D97706; }
-    .emp-theme-amber .hv-emp-chip-pill { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
-    .emp-theme-amber .hv-emp-status-pill {
-      background-color: #FEF3C7;
-      border-color: #FBBF24;
-      color: #92400E;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2392400E' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    }
-
-    .emp-theme-red .hv-emp-card-stripe { background: linear-gradient(180deg, #B91C1C 0%, #EF4444 100%); }
-    .emp-theme-red .hv-emp-divider-line.left { background: linear-gradient(90deg, rgba(239, 68, 68, 0.08) 0%, #EF4444 100%); }
-    .emp-theme-red .hv-emp-divider-line.right { background: linear-gradient(90deg, #EF4444 0%, rgba(239, 68, 68, 0.08) 100%); }
-    .emp-theme-red .hv-emp-inv-pill { background: #FEF2F2; border-color: #FECACA; color: #7F1D1D; }
-    .emp-theme-red .hv-emp-inv-pill svg { color: #DC2626; }
-    .emp-theme-red .hv-emp-chip-pill { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
-    .emp-theme-red .hv-emp-status-pill {
-      background-color: #FEE2E2;
-      border-color: #F87171;
-      color: #991B1B;
-      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23991B1B' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-    }
-
-  </style>
+</style>
 </head>
 <body class="antialiased selection:bg-[#1D202B] selection:text-white">
   <div id="splashScreen" onclick="dismissSplash()" class="splash-screen" aria-label="Загрузка Hansavest">
@@ -2439,17 +2259,18 @@
                   </div>
                   <div
                     onclick="handleSwipeCardClick(event, () => goEmployeesView('${client.id}'))"
-                    class="swipe-content hv-client-banner-card cursor-pointer active:scale-[0.99]"
+                    class="swipe-content hv-card hv-card-hover relative overflow-hidden cursor-pointer active:scale-[0.99]"
                   >
-                    <div class="hv-client-banner-hero" style="background: ${getClientHeroGradient(client.name)};">
-                      ${client.photo ? `<img src="${client.photo}" alt="${escapeHtml(client.name)}" class="hv-client-banner-hero-bg" />` : ''}
-                      <div class="hv-client-banner-hero-overlay"></div>
+                  <span class="absolute left-0 top-0 bottom-0 w-1.5 ${hasPending ? 'bg-[#F898A4]' : 'bg-[#86EFAC]'}"></span>
 
-                      <div class="relative z-10 flex items-start justify-between gap-2">
-                        <div class="min-w-0 flex-1 pr-2">
-                          <div class="text-2xl sm:text-[26px] font-black text-white tracking-tight leading-tight drop-shadow-sm truncate">${escapeHtml(client.name)}</div>
-                          <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold text-white/90 mt-2">
-                            <svg class="w-4 h-4 shrink-0 text-white/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <div class="pl-4 pr-4 pt-3.5 pb-3 sm:pl-5 sm:pr-5">
+                    <div class="flex items-center justify-between gap-3">
+                      <div class="flex items-center gap-3.5 min-w-0 flex-1">
+                        ${renderClientThumb(client)}
+                        <div class="min-w-0 flex-1 pl-2.5 border-l border-[#ECEEF7]">
+                          <div class="text-xl sm:text-2xl font-black text-[#181B24] truncate leading-tight">${escapeHtml(client.name)}</div>
+                          <div class="flex items-center gap-1.5 text-xs sm:text-sm font-semibold text-[#6C7284] mt-1">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
                               <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
                               <circle cx="9" cy="7" r="4"/>
                               <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
@@ -2458,25 +2279,18 @@
                             <span>${formatRuCount(emps.length, 'сотрудник', 'сотрудника', 'сотрудников')}</span>
                           </div>
                         </div>
+                      </div>
 
-                        <div class="flex items-center gap-1.5 shrink-0">
-                          <button
-                            type="button"
-                            onclick="event.stopPropagation(); triggerClientCardPhoto('${client.id}');"
-                            title="Загрузить / изменить фото завода"
-                            class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white flex items-center justify-center text-xs font-bold transition border border-white/25"
-                          >
-                            📷
-                          </button>
-                          <button
-                            type="button"
-                            onclick="event.stopPropagation(); openClientModal('${client.id}');"
-                            title="Изменить компанию"
-                            class="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white flex items-center justify-center text-xs font-bold transition border border-white/25"
-                          >
-                            ✎
-                          </button>
-                        </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onclick="event.stopPropagation(); openClientModal('${client.id}');"
+                          title="Изменить компанию"
+                          class="w-8 h-8 rounded-full bg-[#F4F6FB] hover:bg-[#E2E6F2] text-[#6C7284] hover:text-[#181B24] flex items-center justify-center text-xs font-bold transition"
+                        >
+                          ✎
+                        </button>
+                        <span class="text-xl font-bold text-[#6C7284]">›</span>
                       </div>
                     </div>
 
@@ -2485,19 +2299,19 @@
                       role="button"
                       tabindex="0"
                       title="Нажмите, чтобы увидеть общий список инвентаря к доставке"
-                      class="hv-client-banner-footer cursor-pointer select-none hover:bg-[#F8FAFC] transition"
+                      class="mt-3 pt-2.5 border-t border-[#ECEEF7] grid grid-cols-[1fr_auto_auto] items-center gap-2 text-xs sm:text-sm cursor-pointer select-none hover:bg-[#F8F9FD] -mx-1 px-1.5 pb-1 rounded-xl transition"
                     >
-                      <div class="flex items-center gap-2 font-extrabold text-sm ${hasPending ? 'text-[#B91C1C]' : 'text-[#14532D]'} min-w-0">
-                        <span class="w-6 h-6 rounded-full shrink-0 inline-flex items-center justify-center text-white text-xs font-black ${hasPending ? 'bg-[#DC2626]' : 'bg-[#0F7B0F]'}">${hasPending ? '!' : '✓'}</span>
+                      <div class="flex items-center gap-2 font-extrabold ${hasPending ? 'text-[#B91C1C]' : 'text-[#15803D]'} min-w-0">
+                        <span class="w-2.5 h-2.5 rounded-full shrink-0 ${hasPending ? 'bg-[#DC2626]' : 'bg-[#16A34A]'}"></span>
                         <span class="truncate">${hasPending ? 'Ожидает выдачи' : 'Всё выдано'}</span>
                       </div>
 
-                      <div class="flex items-center justify-center gap-1.5 pl-3 border-l border-[#E2E8F0] text-[#1E293B] text-sm font-bold whitespace-nowrap">
-                        ${getFieldIconSVG('cube', 'w-4 h-4 text-[#1E293B] shrink-0')}
+                      <div class="flex items-center justify-center gap-1.5 pl-3 border-l border-[#ECEEF7] text-[#475569] font-bold whitespace-nowrap">
+                        ${getFieldIconSVG('cube', 'w-4 h-4 text-[#475569] shrink-0')}
                         <span>${formatRuCount(totalPositions, 'позиция', 'позиции', 'позиций')}</span>
                       </div>
 
-                      <span class="hv-client-arrow-circle transition-transform duration-200 ${isPendingExpanded ? 'rotate-90' : ''}">›</span>
+                      <span class="w-6 h-6 rounded-full bg-[#F4F6FB] border border-[#E2E6F2] text-[#475569] flex items-center justify-center text-xs font-black transition-transform duration-200 ${isPendingExpanded ? 'rotate-180' : ''}">▾</span>
                     </div>
 
                     ${isPendingExpanded ? `
@@ -2619,91 +2433,6 @@
       `;
     }
 
-    
-    function parseAnyDateToMs(val) {
-      if (!val) return 0;
-      if (typeof val === 'number') return val;
-      const s = String(val).trim();
-      const d = new Date(s);
-      if (!isNaN(d.getTime())) return d.getTime();
-      const m = s.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
-      if (m) return new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1])).getTime();
-      return 0;
-    }
-
-    function formatMonthsAgoRu(days) {
-      if (days < 1) return 'сегодня';
-      if (days < 7) return days + ' дн. назад';
-      if (days < 30) {
-        const w = Math.max(1, Math.floor(days / 7));
-        return w + ' нед. назад';
-      }
-      const mo = Math.floor(days / 30);
-      if (mo === 1) return 'месяц назад';
-      if (mo >= 2 && mo <= 4) return mo + ' мес. назад';
-      return mo + ' мес. назад';
-    }
-
-    function getEmployeeInventoryUrgency(emp) {
-      const issued = Array.isArray(emp.purchased) ? emp.purchased : [];
-      const now = Date.now();
-      const chips = [];
-      let maxDays = 0;
-
-      // Group latest issued item by normalized name
-      const latestByName = new Map();
-      issued.forEach(item => {
-        if (!item || !item.name) return;
-        const t = parseAnyDateToMs(item.date || item.issuedAt || item.createdAt || item.updatedAt);
-        const key = String(item.name).trim().toLowerCase();
-        const prev = latestByName.get(key);
-        if (!prev || t >= prev.t) {
-          latestByName.set(key, { name: String(item.name).trim(), t });
-        }
-      });
-
-      const entries = Array.from(latestByName.values())
-        .sort((a, b) => a.t - b.t) // oldest first (most urgent)
-        .slice(0, 2);
-
-      entries.forEach(entry => {
-        let days = 0;
-        if (entry.t > 0) {
-          days = Math.max(0, Math.floor((now - entry.t) / 86400000));
-        }
-        if (days > maxDays) maxDays = days;
-        chips.push({
-          label: `${entry.name}: ${entry.t > 0 ? formatMonthsAgoRu(days) : 'выдано'}`,
-          days
-        });
-      });
-
-      const hasPending = isEmployeePendingDelivery(emp);
-      const months = maxDays / 30;
-
-      // Color theme: green (<2 mo), amber (2-5 mo), red (5+ mo or pending)
-      let theme = 'green';
-      let waveColor = '#BBF7D0';
-      if (hasPending || months >= 5) {
-        theme = 'red';
-        waveColor = '#FECACA';
-      } else if (months >= 2) {
-        theme = 'amber';
-        waveColor = '#FDE68A';
-      }
-
-      return { theme, waveColor, chips, hasPending, maxDays };
-    }
-
-    function getClientHeroGradient(name) {
-      const n = String(name || '').toLowerCase();
-      if (n.includes('fesma')) return 'linear-gradient(125deg, #081C3E 0%, #103266 55%, #1D4ED8 100%)';
-      if (n.includes('pmt')) return 'linear-gradient(125deg, #111F38 0%, #1E3A5F 58%, #3B82F6 100%)';
-      if (n.includes('oniar')) return 'linear-gradient(125deg, #1F1B12 0%, #3E3315 55%, #B45309 100%)';
-      if (n.includes('terastoorik')) return 'linear-gradient(125deg, #0B1933 0%, #1E293B 55%, #C2410C 100%)';
-      return 'linear-gradient(125deg, #0F203E 0%, #1D3557 60%, #2563EB 100%)';
-    }
-
     function renderEmployeesPage() {
       const client = findClient(state.selectedClientId);
       if (!client) { state.view = 'clients'; return renderClientsPage(); }
@@ -2785,11 +2514,8 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             ${filtered.length > 0 ? filtered.map(emp => {
-              const info = getEmployeeInventoryUrgency(emp);
-              const themeCls = 'emp-theme-' + info.theme;
-              const chips = info.chips.length > 0
-                ? info.chips
-                : [{ label: 'Инвентарь ещё не выдан', days: 0 }];
+              const urgent = isEmployeePendingDelivery(emp);
+              const dCount = (emp.toDeliver || []).length;
               return `
                 <div class="swipe-row" data-swipe-type="employee" data-swipe-id="${emp.id}">
                   <div class="swipe-action-bg">
@@ -2798,39 +2524,20 @@
                       <span>Удалить</span>
                     </button>
                   </div>
-                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content hv-emp-card-v2 ${themeCls} cursor-pointer active:scale-[0.99]">
-                    <span class="hv-emp-card-stripe"></span>
-                    <svg class="hv-emp-card-wave" viewBox="0 0 320 90" fill="none" preserveAspectRatio="none">
-                      <path d="M0 90C65 78 135 55 215 28C260 12 295 4 320 0V90H0Z" fill="${info.waveColor}" fill-opacity="0.45"/>
-                      <path d="M90 90C155 72 225 48 320 26V90H90Z" fill="${info.waveColor}" fill-opacity="0.55"/>
-                    </svg>
-
-                    <div class="relative z-10 flex items-center justify-between gap-3">
-                      <div class="min-w-0 flex-1 space-y-2">
-                        <div class="text-xl sm:text-[23px] font-black text-[#121622] uppercase tracking-tight truncate leading-tight">${escapeHtml(emp.name)}</div>
-                        <div onclick="event.stopPropagation();" class="inline-flex items-center">
-                          <select onchange="setEmployeeWorkStatus('${emp.id}', this.value)" class="hv-emp-status-pill">
-                            <option value="working" ${(emp.workStatus || 'working') === 'working' ? 'selected' : ''}>Работает</option>
-                            <option value="left" ${emp.workStatus === 'left' ? 'selected' : ''}>Уехал</option>
-                            <option value="fired" ${emp.workStatus === 'fired' ? 'selected' : ''}>Уволен</option>
-                          </select>
-                        </div>
+                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content ${urgent ? 'hv-card-urgent' : 'hv-card hv-card-hover'} relative overflow-hidden pl-5 pr-5 py-4 sm:py-5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99]">
+                    <span class="absolute left-0 top-0 bottom-0 w-1.5 ${urgent ? 'bg-[#DC2626]' : 'bg-[#22C55E]'}"></span>
+                    <div class="min-w-0 flex-1 space-y-1.5">
+                      <div class="text-lg sm:text-2xl font-extrabold text-[#181B24] truncate">${escapeHtml(emp.name)}</div>
+                      <div onclick="event.stopPropagation();" class="inline-flex items-center">
+                        <select onchange="setEmployeeWorkStatus('${emp.id}', this.value)" class="emp-status-select ${getEmployeeWorkStatusMeta(emp.workStatus).cls}">
+                          <option value="working" ${(emp.workStatus || 'working') === 'working' ? 'selected' : ''}>Работает</option>
+                          <option value="left" ${emp.workStatus === 'left' ? 'selected' : ''}>Уехал</option>
+                          <option value="fired" ${emp.workStatus === 'fired' ? 'selected' : ''}>Уволен</option>
+                        </select>
                       </div>
-                      <span class="text-2xl font-bold text-[#475569] shrink-0 pr-1">›</span>
+                      ${renderEmployeeGearChips(emp)}
                     </div>
-
-                    <div class="hv-emp-divider-row">
-                      <span class="hv-emp-divider-line left"></span>
-                      <span class="hv-emp-inv-pill">
-                        ${getFieldIconSVG('cube', 'w-4 h-4 shrink-0')}
-                        <span>Инвентарь</span>
-                      </span>
-                      <span class="hv-emp-divider-line right"></span>
-                    </div>
-
-                    <div class="relative z-10 flex flex-wrap gap-2">
-                      ${chips.map(ch => `<span class="hv-emp-chip-pill">${escapeHtml(ch.label)}</span>`).join('')}
-                    </div>
+                    <span class="text-xl font-bold text-[#6C7284] shrink-0">›</span>
                   </div>
                 </div>
               `;
@@ -3243,7 +2950,8 @@
       if (!Array.isArray(emp.purchased)) emp.purchased = [];
       const existing = emp.purchased.find(p => p.name.trim().toLowerCase() === moved.name.trim().toLowerCase() && (p.monthKey || curMonth) === curMonth);
       if (existing) existing.qty += moved.qty;
-      else emp.purchased.unshift({ id: generateId('p'), name: moved.name, qty: moved.qty, monthKey: curMonth, meta: moved.meta || '' });
+      else emp.purchased.unshift({ id: generateId('p'), name: moved.name, qty: moved.qty, monthKey: curMonth, issuedAt: new Date().toISOString(), meta: moved.meta || '' });
+      emp.lastConsumableAutoAt = new Date().toISOString();
       if (emp.toDeliver.length === 0) emp.needsDelivery = false;
       persistState(); renderAll(); showToast(`«${moved.name}» перенесено в Выданный инвентарь`);
     }
@@ -4658,7 +4366,11 @@
         if (item) { item.name = name; item.qty = qty; item.meta = meta; if (listType === 'purchased') item.monthKey = monthKey; }
       } else {
         const entry = { id: generateId('inv'), name, qty, meta };
-        if (listType === 'purchased') entry.monthKey = monthKey;
+        if (listType === 'purchased') {
+          entry.monthKey = monthKey;
+          entry.issuedAt = new Date().toISOString();
+          emp.lastConsumableAutoAt = new Date().toISOString();
+        }
         emp[listType].unshift(entry);
         if (listType === 'toDeliver') emp.needsDelivery = true;
       }
@@ -5107,10 +4819,30 @@
         return;
       }
 
+      const issuedUnits = data.rows.filter(r => r.status === 'Выдано').reduce((s, r) => s + r.qty, 0);
+      const pendingUnits = data.rows.filter(r => r.status !== 'Выдано').reduce((s, r) => s + r.qty, 0);
+      const uniqueEmpCount = data.groups.length;
       area.innerHTML = `
-        <div class="space-y-1">
-          <div class="text-lg sm:text-xl font-black text-[#181B24]">Отчет Hansavest — ${escapeHtml(data.clientLabel)}</div>
-          <div class="text-xs sm:text-sm font-semibold text-[#6C7284]">Период: ${escapeHtml(data.periodLabel)} · Дата формирования: ${nowStr} · Всего единиц: <strong class="text-[#181B24]">${data.totalQty} шт.</strong></div>
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b-2 border-[#0D0668]">
+          <div>
+            <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D0668]">Hansavest · Управленческий отчёт</div>
+            <div class="text-xl sm:text-2xl font-black text-[#181B24] leading-tight mt-0.5">${escapeHtml(data.clientLabel)}</div>
+            <div class="text-xs sm:text-sm font-semibold text-[#6C7284] mt-0.5">Период: ${escapeHtml(data.periodLabel)} · Сформирован: ${nowStr}</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 shrink-0">
+            <div class="px-3 py-2 rounded-xl bg-[#F4F6FB] border border-[#E2E6F2] text-center">
+              <div class="text-lg font-black text-[#181B24] leading-none">${uniqueEmpCount}</div>
+              <div class="text-[10px] font-bold text-[#6C7284] uppercase mt-1">Сотрудников</div>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-[#DCFCE7] border border-[#86EFAC] text-center">
+              <div class="text-lg font-black text-[#15803D] leading-none">${issuedUnits}</div>
+              <div class="text-[10px] font-bold text-[#166534] uppercase mt-1">Выдано (шт.)</div>
+            </div>
+            <div class="px-3 py-2 rounded-xl bg-[#FEE2E2] border border-[#FCA5A5] text-center">
+              <div class="text-lg font-black text-[#B91C1C] leading-none">${pendingUnits}</div>
+              <div class="text-[10px] font-bold text-[#991B1B] uppercase mt-1">К довозу (шт.)</div>
+            </div>
+          </div>
         </div>
 
         <div class="overflow-x-auto rounded-2xl border border-[#E2E6F2]">
@@ -5213,6 +4945,190 @@
       window.print();
     }
 
+    
+    // =========================================================================
+    // === УЧЕТ СРОКОВ ВЫДАЧИ ИНВЕНТАРЯ И АВТОМАТИЗАЦИЯ РАСХОДНИКОВ (v25) ===
+    // =========================================================================
+    const KEY_GEAR_CATEGORIES = [
+      { key: 'workClothes', label: 'Рабочая одежда', short: 'Одежда', icon: 'upperClothesSize', match: /куртк|брюк|штан|комбинезон|костюм|одежд|жилет|кофт|футболк|jacket|pants|overall|suit/i },
+      { key: 'workShoes',   label: 'Рабочая обувь',  short: 'Обувь',  icon: 'shoeSize',         match: /обув|ботин|сапог|кроссов|shoe|boot/i },
+      { key: 'weldMask',    label: 'Сварочная маска',short: 'Маска',  icon: 'weldingGlassSize', match: /свар.*маск|маск.*свар|speedglas|щиток.*свар|welding.*mask|маска/i },
+      { key: 'apron',       label: 'Фартук',         short: 'Фартук', icon: 'welderSuit',       match: /фартук|apron/i },
+      { key: 'balaclava',   label: 'Балаклава',      short: 'Балаклава', icon: 'helmet',        match: /балаклав|подшлемник|balaclava/i },
+      { key: 'cap',         label: 'Шапочка',        short: 'Шапочка', icon: 'helmet',          match: /шапочк|шапк|кепк|beanie|cap|hat/i },
+      { key: 'kragi',       label: 'Краги',          short: 'Краги',  icon: 'weldingGlovesSize', match: /краг/i }
+    ];
+
+    const AUTO_CONSUMABLES_LIST = [
+      { name: 'Стекло внешнее', meta: 'Авто-расходник (раз в месяц)', qty: 2 },
+      { name: 'Стекло внутреннее', meta: 'Авто-расходник (раз в месяц)', qty: 1 },
+      { name: 'Экран защитный', meta: 'Авто-расходник (раз в месяц)', qty: 1 }
+    ];
+
+    function getItemIssueTimestamp(item) {
+      if (item && item.issuedAt && !isNaN(Date.parse(item.issuedAt))) {
+        return new Date(item.issuedAt).getTime();
+      }
+      if (item && item.monthKey && /^\d{4}-\d{2}$/.test(item.monthKey)) {
+        const [y, m] = item.monthKey.split('-').map(Number);
+        // Берём 15-е число указанного месяца для корректного расчёта давности
+        return new Date(y, m - 1, 15, 12, 0, 0).getTime();
+      }
+      return Date.now();
+    }
+
+    function formatRelativeTimeRu(timestampMs) {
+      const now = Date.now();
+      const diffMs = Math.max(0, now - timestampMs);
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      if (diffDays === 0) return 'сегодня';
+      if (diffDays === 1) return 'вчера';
+      if (diffDays < 7) return `${diffDays} ${formatRuCount(diffDays, 'день', 'дня', 'дней').split(' ')[1]} назад`;
+      if (diffDays < 30) {
+        const w = Math.floor(diffDays / 7);
+        const remD = diffDays % 7;
+        const wStr = w === 1 ? 'неделю назад' : `${w} нед. назад`;
+        if (remD > 0) return `${wStr} (${remD} дн.)`;
+        return wStr;
+      }
+      const months = Math.floor(diffDays / 30);
+      const remDays = diffDays % 30;
+      const mStr = months === 1 ? 'месяц назад' : `${months} мес. назад`;
+      if (months < 3 && remDays > 0) {
+        if (remDays < 7) return `${mStr} (${formatRuCount(remDays, 'день', 'дня', 'дней')})`;
+        const remW = Math.floor(remDays / 7);
+        return `${mStr} (${remW} нед.)`;
+      }
+      if (months < 12) return mStr;
+      const years = Math.floor(diffDays / 365);
+      if (years === 1) return 'год назад';
+      if (years < 5) return `${years} года назад`;
+      return `${years} лет назад`;
+    }
+
+    function getGearAgeBadgeClass(timestampMs) {
+      const diffDays = Math.floor(Math.max(0, Date.now() - timestampMs) / (1000 * 60 * 60 * 24));
+      if (diffDays < 90)  return 'bg-[#DCFCE7] text-[#15803D] border-[#86EFAC]'; // Менее 3 мес. — зелёный
+      if (diffDays < 150) return 'bg-[#FEF3C7] text-[#B45309] border-[#FCD34D]'; // 3–5 мес. — жёлтый
+      return 'bg-[#FEE2E2] text-[#B91C1C] border-[#FCA5A5]';                     // 5+ мес. — красный
+    }
+
+    function getEmployeeKeyGearSummary(emp) {
+      const purchased = Array.isArray(emp?.purchased) ? emp.purchased : [];
+      const results = [];
+      for (const cat of KEY_GEAR_CATEGORIES) {
+        let latestItem = null;
+        let latestTs = 0;
+        for (const it of purchased) {
+          if (cat.match.test(it.name || '')) {
+            const ts = getItemIssueTimestamp(it);
+            if (!latestItem || ts > latestTs) {
+              latestItem = it;
+              latestTs = ts;
+            }
+          }
+        }
+        if (latestItem) {
+          results.push({
+            key: cat.key,
+            short: cat.short,
+            label: cat.label,
+            itemName: latestItem.name,
+            issuedAt: latestTs,
+            relText: formatRelativeTimeRu(latestTs),
+            badgeClass: getGearAgeBadgeClass(latestTs)
+          });
+        }
+      }
+      return results;
+    }
+
+    function renderEmployeeGearChips(emp) {
+      const summary = getEmployeeKeyGearSummary(emp);
+      if (!summary.length) {
+        return `<div class="text-[10px] font-semibold text-[#6C7284] mt-1.5">Ключевой инвентарь ещё не выдавался</div>`;
+      }
+      return `
+        <div class="mt-2 pt-2 border-t border-[#ECEEF7]">
+          <div class="text-[11px] font-extrabold text-[#181B24] mb-1.5">Инвентарь</div>
+          <div class="flex flex-wrap gap-1.5">
+            ${summary.map(s => `
+              <div title="${escapeHtml(s.label)}: ${escapeHtml(s.itemName)}" class="inline-flex flex-col items-start px-2 py-1 rounded-lg border leading-tight ${s.badgeClass}">
+                <span class="font-extrabold" style="font-size: 9px;">${escapeHtml(s.short)}</span>
+                <span class="font-semibold opacity-90" style="font-size: 9px;">${escapeHtml(s.relText)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function runMonthlyConsumablesAutomation() {
+      const now = Date.now();
+      const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+      let addedCount = 0;
+
+      for (const client of state.data.clients || []) {
+        for (const emp of client.employees || []) {
+          if ((emp.workStatus || 'working') !== 'working') continue;
+          const purchased = Array.isArray(emp.purchased) ? emp.purchased : [];
+          if (purchased.length === 0) continue; // Если ничего не добавлено, автоматизация не запускается
+          if (!Array.isArray(emp.toDeliver)) emp.toDeliver = [];
+
+          // Находим последнюю дату выдачи основного инвентаря / сварочной маски / одежды / обуви
+          let triggerTs = 0;
+          if (emp.lastConsumableAutoAt) {
+            triggerTs = new Date(emp.lastConsumableAutoAt).getTime();
+          } else {
+            const latestGear = purchased.reduce((max, it) => {
+              const t = getItemIssueTimestamp(it);
+              return t > max ? t : max;
+            }, 0);
+            triggerTs = latestGear;
+          }
+
+          if (triggerTs > 0 && (now - triggerTs) >= THIRTY_DAYS_MS) {
+            let addedForEmp = false;
+            for (const cons of AUTO_CONSUMABLES_LIST) {
+              const alreadyPending = emp.toDeliver.some(
+                d => (d.name || '').trim().toLowerCase() === cons.name.toLowerCase()
+              );
+              if (!alreadyPending) {
+                emp.toDeliver.push({
+                  id: generateId('auto'),
+                  name: cons.name,
+                  qty: cons.qty,
+                  meta: cons.meta,
+                  isAutoConsumable: true
+                });
+                addedForEmp = true;
+                addedCount++;
+              }
+            }
+            if (addedForEmp) {
+              emp.needsDelivery = true;
+              emp.lastConsumableAutoAt = new Date().toISOString();
+            }
+          }
+        }
+      }
+      if (addedCount > 0) {
+        persistState();
+        console.log(`[Автоматизация] Добавлено позиций расходников: ${addedCount}`);
+      }
+      return addedCount;
+    }
+
+    function forceRunConsumablesCheck() {
+      const cnt = runMonthlyConsumablesAutomation();
+      renderAll();
+      if (cnt > 0) {
+        showToast(`Автоматически добавлено ${cnt} поз. расходников (стёкла, экраны)`);
+      } else {
+        showToast('Все расходники актуальны — новых позиций не требуется');
+      }
+    }
+
     async function initApp() {
       setTimeout(dismissSplash, 350);
 
@@ -5232,10 +5148,11 @@
         const savedLocal = await loadSavedState();
         if (savedLocal && Array.isArray(savedLocal.clients) && savedLocal.clients.length > 0) {
           state.data = savedLocal;
-          renderAll();
         } else {
           await writeLocalCacheOnly(state.data);
         }
+        runMonthlyConsumablesAutomation();
+        renderAll();
       } catch (err) {
         console.warn('Storage load fallback:', err);
       }

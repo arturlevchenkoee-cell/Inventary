@@ -1140,6 +1140,13 @@
             <div id="invMetaQuickGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
           </div>
         </div>
+        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FFFBEB] border border-[#FCD34D] cursor-pointer">
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-[#92400E]">За счет сотрудника</div>
+            <div class="text-[11px] font-medium text-[#B45309]">Внеплановая покупка (обувь, одежда, балаклава, маска, фартук, краги)</div>
+          </div>
+          <input id="invEmployeeExpenseField" type="checkbox" class="w-5 h-5 accent-[#D97706] rounded shrink-0" />
+        </label>
         <div class="flex items-center gap-2.5 pt-1">
           <button id="btnDeleteInventoryItem" type="button" class="hidden px-4 h-11 rounded-full bg-[#FEE2E2] text-[#DC2626] font-bold text-sm hover:opacity-90 transition">Удалить</button>
           <button type="submit" class="flex-1 h-11 rounded-full bg-[#1D202B] hover:bg-black text-white font-bold text-sm transition">Сохранить</button>
@@ -2395,6 +2402,7 @@
                       </div>
                     ` : ''}
                   </div>
+                  </div>
                 </div>
               `;
             }).join('') : `
@@ -2537,9 +2545,9 @@
                       <span>Удалить</span>
                     </button>
                   </div>
-                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content relative overflow-hidden rounded-[22px] bg-white border ${urgent ? 'border-[#FECACA]' : 'border-[#E2E8F5]'} shadow-[0_6px_20px_rgba(15,23,42,0.07)] px-4 sm:px-5 pt-5 pb-4 sm:pb-4.5 cursor-pointer active:scale-[0.99] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.11)]">
-                    <!-- Top Horizontal Accent Bar -->
-                    <span class="absolute left-0 right-0 top-0 h-[6px] ${urgent ? 'bg-[#DC2626]' : 'bg-[#00A800]'}"></span>
+                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content relative overflow-hidden rounded-[22px] bg-white border ${urgent ? 'border-[#FECACA]' : 'border-[#E2E8F5]'} shadow-[0_6px_20px_rgba(15,23,42,0.07)] pl-5 pr-4 py-4 sm:py-4.5 cursor-pointer active:scale-[0.99] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.11)]">
+                    <!-- Left Vertical Accent Bar -->
+                    <span class="absolute left-0 top-0 bottom-0 w-[7px] ${urgent ? 'bg-[#DC2626]' : 'bg-[#00A800]'}"></span>
 
                     <!-- Decorative Bottom-Right Wave -->
                     <svg class="pointer-events-none absolute right-0 bottom-0 w-44 h-16 opacity-60" viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true">
@@ -2584,7 +2592,10 @@
           <div class="flex items-center gap-3 min-w-0 flex-1">
             <button type="button" onclick="transferToDeliver('${empId}', '${item.id}')" title="Вернуть в Нужно довезти" class="w-7 h-7 rounded-lg bg-[#22C55E] text-white flex items-center justify-center text-sm font-black shrink-0">✓</button>
             <div onclick="openInventoryModal('${empId}', 'purchased', '${item.id}')" class="min-w-0 flex-1 cursor-pointer">
-              <div class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</div>
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</div>
+                ${item.employeeExpense ? `<span class="px-2 py-0.5 rounded-full bg-[#FEF3C7] text-[#92400E] border border-[#FCD34D] text-[10px] font-extrabold whitespace-nowrap shrink-0">За счет сотр.</span>` : ''}
+              </div>
               ${item.meta ? `<div class="text-xs text-[#6C7284]">${escapeHtml(item.meta)}</div>` : ''}
             </div>
           </div>
@@ -2705,17 +2716,18 @@
               ` : ''}
             </div>
 
-            <div class="hv-card !bg-[#EEF6FF] p-5 sm:p-6 space-y-3.5 ${toDeliver.length > 0 ? '!border-2 !border-[#DC2626]' : '!border-[#93C5FD]'}">
-              <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#DC2626]"></span><h2 class="text-base sm:text-xl font-extrabold text-[#181B24]">Нужно довезти (${toDeliver.length})</h2></div>
-                <button type="button" onclick="openInventoryModal('${emp.id}', 'toDeliver')" class="btn-inline-plus px-3.5 py-2 rounded-full bg-[#1D202B] hover:bg-black text-white text-xs sm:text-sm font-bold shrink-0"><span class="text-base font-extrabold leading-none">+</span><span>Добавить</span></button>
-              </div>
-              ${toDeliver.length > 0 ? `<div class="space-y-2.5">${toDeliver.map(item => `
+            ${(() => {
+              const plannedToDeliver = toDeliver.filter(i => !i.employeeExpense);
+              const expenseToDeliver = toDeliver.filter(i => i.employeeExpense);
+              const renderPendingRow = (item) => `
                 <div class="hv-subcard p-3.5 flex items-center justify-between gap-2.5">
                   <div class="flex items-center gap-3 min-w-0 flex-1">
                     <button type="button" onclick="transferToPurchased('${emp.id}', '${item.id}')" title="Отметить как выданное" class="w-7 h-7 rounded-lg bg-white border-2 border-[#CBD2E1] hover:border-[#22C55E] flex items-center justify-center shrink-0"></button>
                     <div onclick="openInventoryModal('${emp.id}', 'toDeliver', '${item.id}')" class="min-w-0 flex-1 cursor-pointer">
-                      <div class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</div>
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <div class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</div>
+                        ${item.isAutoConsumable ? `<span class="px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] text-[10px] font-extrabold whitespace-nowrap shrink-0">Авто · 1 мес.</span>` : ''}
+                      </div>
                       ${item.meta ? `<div class="text-xs text-[#6C7284]">${escapeHtml(item.meta)}</div>` : ''}
                     </div>
                   </div>
@@ -2724,9 +2736,25 @@
                     <span class="w-7 text-center text-sm font-extrabold text-[#181B24]">${item.qty}</span>
                     <button type="button" onclick="adjustItemQty('${emp.id}', 'toDeliver', '${item.id}', 1)" class="qty-btn">+</button>
                   </div>
+                </div>`;
+              return `
+                <div class="hv-card !bg-[#EEF6FF] p-5 sm:p-6 space-y-3.5 ${plannedToDeliver.length > 0 ? '!border-2 !border-[#DC2626]' : '!border-[#93C5FD]'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#DC2626]"></span><h2 class="text-base sm:text-xl font-extrabold text-[#181B24]">Нужно довезти (${plannedToDeliver.length})</h2></div>
+                    <button type="button" onclick="openInventoryModal('${emp.id}', 'toDeliver', null, false)" class="btn-inline-plus px-3.5 py-2 rounded-full bg-[#1D202B] hover:bg-black text-white text-xs sm:text-sm font-bold shrink-0"><span class="text-base font-extrabold leading-none">+</span><span>Добавить</span></button>
+                  </div>
+                  ${plannedToDeliver.length > 0 ? `<div class="space-y-2.5">${plannedToDeliver.map(renderPendingRow).join('')}</div>` : `<p class="text-sm text-[#6C7284]">Все позиции доставлены</p>`}
                 </div>
-              `).join('')}</div>` : `<p class="text-sm text-[#6C7284]">Все позиции доставлены</p>`}
-            </div>
+
+                <div class="hv-card !bg-[#FFFBEB] p-5 sm:p-6 space-y-3.5 ${expenseToDeliver.length > 0 ? '!border-2 !border-[#D97706]' : '!border-[#FCD34D]'}">
+                  <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#D97706]"></span><h2 class="text-base sm:text-xl font-extrabold text-[#92400E]">Нужно довезти : за счет сотрудника (${expenseToDeliver.length})</h2></div>
+                    <button type="button" onclick="openInventoryModal('${emp.id}', 'toDeliver', null, true)" class="btn-inline-plus px-3.5 py-2 rounded-full bg-[#D97706] hover:bg-[#B45309] text-white text-xs sm:text-sm font-bold shrink-0"><span class="text-base font-extrabold leading-none">+</span><span>Добавить</span></button>
+                  </div>
+                  ${expenseToDeliver.length > 0 ? `<div class="space-y-2.5">${expenseToDeliver.map(renderPendingRow).join('')}</div>` : `<p class="text-sm text-[#B45309]">Позиций за счет сотрудника нет</p>`}
+                </div>
+              `;
+            })()}
           </div>
 
           <div class="hv-card !bg-[#EEF6FF] !border-[#93C5FD] p-5 sm:p-6 space-y-2">
@@ -2976,7 +3004,7 @@
       if (!Array.isArray(emp.purchased)) emp.purchased = [];
       const existing = emp.purchased.find(p => p.name.trim().toLowerCase() === moved.name.trim().toLowerCase() && (p.monthKey || curMonth) === curMonth);
       if (existing) existing.qty += moved.qty;
-      else emp.purchased.unshift({ id: generateId('p'), name: moved.name, qty: moved.qty, monthKey: curMonth, issuedAt: new Date().toISOString(), meta: moved.meta || '' });
+      else emp.purchased.unshift({ id: generateId('p'), name: moved.name, qty: moved.qty, monthKey: curMonth, issuedAt: new Date().toISOString(), meta: moved.meta || '', employeeExpense: Boolean(moved.employeeExpense) });
       emp.lastConsumableAutoAt = new Date().toISOString();
       if (emp.toDeliver.length === 0) emp.needsDelivery = false;
       persistState(); renderAll(); showToast(`«${moved.name}» перенесено в Выданный инвентарь`);
@@ -2992,7 +3020,7 @@
       if (!Array.isArray(emp.toDeliver)) emp.toDeliver = [];
       const existing = emp.toDeliver.find(d => d.name.trim().toLowerCase() === moved.name.trim().toLowerCase());
       if (existing) existing.qty += moved.qty;
-      else emp.toDeliver.unshift({ id: generateId('d'), name: moved.name, qty: moved.qty, meta: moved.meta || '' });
+      else emp.toDeliver.unshift({ id: generateId('d'), name: moved.name, qty: moved.qty, meta: moved.meta || '', employeeExpense: Boolean(moved.employeeExpense) });
       emp.needsDelivery = true;
       persistState(); renderAll(); showToast(`«${moved.name}» возвращено в Нужно довезти`);
     }
@@ -4206,7 +4234,7 @@
       renderInventoryPickerGrid(this.value);
     });
 
-    function openInventoryModal(empId, listType, itemId = null) {
+    function openInventoryModal(empId, listType, itemId = null, defaultEmployeeExpense = false) {
       confirmDeleteInv = null;
       const { emp } = findEmployee(empId);
       if (!emp) return;
@@ -4224,6 +4252,8 @@
         document.getElementById('invNameField').value = item.name;
         document.getElementById('invQtyField').value = item.qty || 1;
         document.getElementById('invMetaField').value = item.meta || '';
+        const expEl = document.getElementById('invEmployeeExpenseField');
+        if (expEl) expEl.checked = Boolean(item.employeeExpense);
         populateMonthSelect(item.monthKey || getCurrentMonthKey());
         delBtn.textContent = 'Удалить'; delBtn.classList.remove('hidden');
       } else {
@@ -4231,6 +4261,8 @@
         document.getElementById('invNameField').value = '';
         document.getElementById('invQtyField').value = 1;
         document.getElementById('invMetaField').value = '';
+        const expElNew = document.getElementById('invEmployeeExpenseField');
+        if (expElNew) expElNew.checked = Boolean(defaultEmployeeExpense);
         populateMonthSelect(getCurrentMonthKey());
         delBtn.classList.add('hidden');
       }
@@ -4382,6 +4414,7 @@
       }
       const qty = Math.max(1, parseInt(document.getElementById('invQtyField').value, 10) || 1);
       const meta = document.getElementById('invMetaField').value.trim();
+      const employeeExpense = Boolean(document.getElementById('invEmployeeExpenseField')?.checked);
       const monthKey = document.getElementById('invIssuedMonthField').value || getCurrentMonthKey();
       const { emp } = findEmployee(empId);
       if (!emp || !name) return;
@@ -4389,7 +4422,7 @@
       if (!Array.isArray(emp[listType])) emp[listType] = [];
       if (itemId) {
         const item = emp[listType].find(i => i.id === itemId);
-        if (item) { item.name = name; item.qty = qty; item.meta = meta; if (listType === 'purchased') item.monthKey = monthKey; }
+        if (item) { item.name = name; item.qty = qty; item.meta = meta; item.employeeExpense = employeeExpense; if (listType === 'purchased') item.monthKey = monthKey; }
       } else {
         const entry = { id: generateId('inv'), name, qty, meta };
         if (listType === 'purchased') {
@@ -4986,9 +5019,11 @@
     ];
 
     const AUTO_CONSUMABLES_LIST = [
-      { name: 'Стекло внешнее', meta: 'Авто-расходник (раз в месяц)', qty: 2 },
-      { name: 'Стекло внутреннее', meta: 'Авто-расходник (раз в месяц)', qty: 1 },
-      { name: 'Экран защитный', meta: 'Авто-расходник (раз в месяц)', qty: 1 }
+      { name: 'Стекло внешнее', meta: 'Авто-расходник (раз в месяц)', qty: 2, match: /стекл.*внеш|внеш.*стекл/i },
+      { name: 'Стекло внутреннее', meta: 'Авто-расходник (раз в месяц)', qty: 1, match: /стекл.*внутр|внутр.*стекл/i },
+      { name: 'Экран защитный', meta: 'Авто-расходник (раз в месяц)', qty: 1, match: /экран/i },
+      { name: 'Фильтр', meta: 'Авто-расходник (раз в месяц)', qty: 1, match: /(?<!пред)фильтр/i },
+      { name: 'Предфильтр', meta: 'Авто-расходник (раз в месяц)', qty: 1, match: /предфильтр/i }
     ];
 
     function getItemIssueTimestamp(item) {
@@ -5009,33 +5044,27 @@
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
       if (diffDays === 0) return 'сегодня';
       if (diffDays === 1) return 'вчера';
-
-      const parts = [];
-      let rem = diffDays;
-
-      const years = Math.floor(rem / 365);
-      if (years > 0) {
-        parts.push(formatRuCount(years, 'год', 'года', 'лет'));
-        rem %= 365;
+      if (diffDays < 7) return `${diffDays} ${formatRuCount(diffDays, 'день', 'дня', 'дней').split(' ')[1]} назад`;
+      if (diffDays < 30) {
+        const w = Math.floor(diffDays / 7);
+        const remD = diffDays % 7;
+        const wStr = w === 1 ? 'неделю назад' : `${w} нед. назад`;
+        if (remD > 0) return `${wStr} (${remD} дн.)`;
+        return wStr;
       }
-
-      const months = Math.floor(rem / 30);
-      if (months > 0) {
-        parts.push(formatRuCount(months, 'месяц', 'месяца', 'месяцев'));
-        rem %= 30;
+      const months = Math.floor(diffDays / 30);
+      const remDays = diffDays % 30;
+      const mStr = months === 1 ? 'месяц назад' : `${months} мес. назад`;
+      if (months < 3 && remDays > 0) {
+        if (remDays < 7) return `${mStr} (${formatRuCount(remDays, 'день', 'дня', 'дней')})`;
+        const remW = Math.floor(remDays / 7);
+        return `${mStr} (${remW} нед.)`;
       }
-
-      const weeks = Math.floor(rem / 7);
-      if (weeks > 0) {
-        parts.push(formatRuCount(weeks, 'неделя', 'недели', 'недель'));
-        rem %= 7;
-      }
-
-      if (rem > 0) {
-        parts.push(formatRuCount(rem, 'день', 'дня', 'дней'));
-      }
-
-      return `${parts.join(' ')} назад`;
+      if (months < 12) return mStr;
+      const years = Math.floor(diffDays / 365);
+      if (years === 1) return 'год назад';
+      if (years < 5) return `${years} года назад`;
+      return `${years} лет назад`;
     }
 
     function getGearAgeBadgeClass(timestampMs) {

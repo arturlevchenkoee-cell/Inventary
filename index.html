@@ -1140,13 +1140,6 @@
             <div id="invMetaQuickGrid" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto"></div>
           </div>
         </div>
-        <label class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-[#FFF7ED] border border-[#FDBA74] cursor-pointer">
-          <div class="min-w-0">
-            <div class="text-xs sm:text-sm font-extrabold text-[#9A3412]">За счет сотрудника</div>
-            <div class="text-[11px] font-medium text-[#C2410C]">Покупка не по плану (время с момента покупки учитывается так же)</div>
-          </div>
-          <input id="invEmployeeExpenseField" type="checkbox" class="w-5 h-5 accent-[#EA580C] rounded shrink-0" />
-        </label>
         <div class="flex items-center gap-2.5 pt-1">
           <button id="btnDeleteInventoryItem" type="button" class="hidden px-4 h-11 rounded-full bg-[#FEE2E2] text-[#DC2626] font-bold text-sm hover:opacity-90 transition">Удалить</button>
           <button type="submit" class="flex-1 h-11 rounded-full bg-[#1D202B] hover:bg-black text-white font-bold text-sm transition">Сохранить</button>
@@ -2402,7 +2395,6 @@
                       </div>
                     ` : ''}
                   </div>
-                  </div>
                 </div>
               `;
             }).join('') : `
@@ -2545,9 +2537,9 @@
                       <span>Удалить</span>
                     </button>
                   </div>
-                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content relative overflow-hidden rounded-[22px] bg-white border ${urgent ? 'border-[#FECACA]' : 'border-[#E2E8F5]'} shadow-[0_6px_20px_rgba(15,23,42,0.07)] pl-5 pr-4 py-4 sm:py-4.5 cursor-pointer active:scale-[0.99] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.11)]">
-                    <!-- Left Vertical Accent Bar -->
-                    <span class="absolute left-0 top-0 bottom-0 w-[7px] ${urgent ? 'bg-[#DC2626]' : 'bg-[#00A800]'}"></span>
+                  <div onclick="handleSwipeCardClick(event, () => openEmployeeDetail('${emp.id}'))" class="swipe-content relative overflow-hidden rounded-[22px] bg-white border ${urgent ? 'border-[#FECACA]' : 'border-[#E2E8F5]'} shadow-[0_6px_20px_rgba(15,23,42,0.07)] px-4 sm:px-5 pt-5 pb-4 sm:pb-4.5 cursor-pointer active:scale-[0.99] transition-all duration-200 hover:shadow-[0_10px_28px_rgba(15,23,42,0.11)]">
+                    <!-- Top Horizontal Accent Bar -->
+                    <span class="absolute left-0 right-0 top-0 h-[6px] ${urgent ? 'bg-[#DC2626]' : 'bg-[#00A800]'}"></span>
 
                     <!-- Decorative Bottom-Right Wave -->
                     <svg class="pointer-events-none absolute right-0 bottom-0 w-44 h-16 opacity-60" viewBox="0 0 200 70" preserveAspectRatio="none" aria-hidden="true">
@@ -2592,10 +2584,7 @@
           <div class="flex items-center gap-3 min-w-0 flex-1">
             <button type="button" onclick="transferToDeliver('${empId}', '${item.id}')" title="Вернуть в Нужно довезти" class="w-7 h-7 rounded-lg bg-[#22C55E] text-white flex items-center justify-center text-sm font-black shrink-0">✓</button>
             <div onclick="openInventoryModal('${empId}', 'purchased', '${item.id}')" class="min-w-0 flex-1 cursor-pointer">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</span>
-                ${item.atEmployeeExpense ? `<span class="px-2 py-0.5 rounded-full bg-[#FFEDD5] border border-[#FDBA74] text-[#C2410C] text-[10px] font-extrabold whitespace-nowrap">За счет сотрудника</span>` : ''}
-              </div>
+              <div class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</div>
               ${item.meta ? `<div class="text-xs text-[#6C7284]">${escapeHtml(item.meta)}</div>` : ''}
             </div>
           </div>
@@ -2719,46 +2708,24 @@
             <div class="hv-card !bg-[#EEF6FF] p-5 sm:p-6 space-y-3.5 ${toDeliver.length > 0 ? '!border-2 !border-[#DC2626]' : '!border-[#93C5FD]'}">
               <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center gap-2.5"><span class="w-3.5 h-3.5 rounded-full bg-[#DC2626]"></span><h2 class="text-base sm:text-xl font-extrabold text-[#181B24]">Нужно довезти (${toDeliver.length})</h2></div>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="openInventoryModal('${emp.id}', 'toDeliver', null, true)" class="btn-inline-plus px-3 py-2 rounded-full bg-[#EA580C] hover:bg-[#C2410C] text-white text-[11px] sm:text-xs font-bold shrink-0"><span>+</span><span>За счет сотр.</span></button>
-                  <button type="button" onclick="openInventoryModal('${emp.id}', 'toDeliver', null, false)" class="btn-inline-plus px-3.5 py-2 rounded-full bg-[#1D202B] hover:bg-black text-white text-xs sm:text-sm font-bold shrink-0"><span class="text-base font-extrabold leading-none">+</span><span>Добавить</span></button>
-                </div>
+                <button type="button" onclick="openInventoryModal('${emp.id}', 'toDeliver')" class="btn-inline-plus px-3.5 py-2 rounded-full bg-[#1D202B] hover:bg-black text-white text-xs sm:text-sm font-bold shrink-0"><span class="text-base font-extrabold leading-none">+</span><span>Добавить</span></button>
               </div>
-              ${(() => {
-                const plannedItems = toDeliver.filter(it => !it.atEmployeeExpense);
-                const expenseItems = toDeliver.filter(it => it.atEmployeeExpense);
-                const renderDelRow = (item) => `
-                  <div class="hv-subcard p-3.5 flex items-center justify-between gap-2.5 ${item.atEmployeeExpense ? '!bg-[#FFF7ED] !border-[#FDBA74]' : ''}">
-                    <div class="flex items-center gap-3 min-w-0 flex-1">
-                      <button type="button" onclick="transferToPurchased('${emp.id}', '${item.id}')" title="Отметить как выданное" class="w-7 h-7 rounded-lg bg-white border-2 border-[#CBD2E1] hover:border-[#22C55E] flex items-center justify-center shrink-0"></button>
-                      <div onclick="openInventoryModal('${emp.id}', 'toDeliver', '${item.id}')" class="min-w-0 flex-1 cursor-pointer">
-                        <div class="flex items-center gap-2 flex-wrap">
-                          <span class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</span>
-                          ${item.atEmployeeExpense ? `<span class="px-2 py-0.5 rounded-full bg-[#FFEDD5] border border-[#FDBA74] text-[#C2410C] text-[10px] font-extrabold whitespace-nowrap">За счет сотрудника</span>` : ''}
-                        </div>
-                        ${item.meta ? `<div class="text-xs text-[#6C7284]">${escapeHtml(item.meta)}</div>` : ''}
-                      </div>
-                    </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="adjustItemQty('${emp.id}', 'toDeliver', '${item.id}', -1)" class="qty-btn">${state.pendingConfirmKey === `toDeliver:${item.id}` ? '✕' : '−'}</button>
-                      <span class="w-7 text-center text-sm font-extrabold text-[#181B24]">${item.qty}</span>
-                      <button type="button" onclick="adjustItemQty('${emp.id}', 'toDeliver', '${item.id}', 1)" class="qty-btn">+</button>
+              ${toDeliver.length > 0 ? `<div class="space-y-2.5">${toDeliver.map(item => `
+                <div class="hv-subcard p-3.5 flex items-center justify-between gap-2.5">
+                  <div class="flex items-center gap-3 min-w-0 flex-1">
+                    <button type="button" onclick="transferToPurchased('${emp.id}', '${item.id}')" title="Отметить как выданное" class="w-7 h-7 rounded-lg bg-white border-2 border-[#CBD2E1] hover:border-[#22C55E] flex items-center justify-center shrink-0"></button>
+                    <div onclick="openInventoryModal('${emp.id}', 'toDeliver', '${item.id}')" class="min-w-0 flex-1 cursor-pointer">
+                      <div class="text-sm sm:text-base font-bold text-[#181B24] truncate">${escapeHtml(item.name)}</div>
+                      ${item.meta ? `<div class="text-xs text-[#6C7284]">${escapeHtml(item.meta)}</div>` : ''}
                     </div>
                   </div>
-                `;
-                if (!toDeliver.length) return `<p class="text-sm text-[#6C7284]">Все позиции доставлены</p>`;
-                return `
-                  ${plannedItems.length > 0 ? `<div class="space-y-2.5">${plannedItems.map(renderDelRow).join('')}</div>` : ''}
-                  ${expenseItems.length > 0 ? `
-                    <div class="space-y-2.5 ${plannedItems.length > 0 ? 'pt-3 border-t border-[#FDBA74]/60' : ''}">
-                      <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs font-extrabold uppercase tracking-wider text-[#C2410C]">За счет сотрудника (${expenseItems.length})</span>
-                      </div>
-                      ${expenseItems.map(renderDelRow).join('')}
-                    </div>
-                  ` : ''}
-                `;
-              })()}
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="adjustItemQty('${emp.id}', 'toDeliver', '${item.id}', -1)" class="qty-btn">${state.pendingConfirmKey === `toDeliver:${item.id}` ? '✕' : '−'}</button>
+                    <span class="w-7 text-center text-sm font-extrabold text-[#181B24]">${item.qty}</span>
+                    <button type="button" onclick="adjustItemQty('${emp.id}', 'toDeliver', '${item.id}', 1)" class="qty-btn">+</button>
+                  </div>
+                </div>
+              `).join('')}</div>` : `<p class="text-sm text-[#6C7284]">Все позиции доставлены</p>`}
             </div>
           </div>
 
@@ -3009,7 +2976,7 @@
       if (!Array.isArray(emp.purchased)) emp.purchased = [];
       const existing = emp.purchased.find(p => p.name.trim().toLowerCase() === moved.name.trim().toLowerCase() && (p.monthKey || curMonth) === curMonth);
       if (existing) existing.qty += moved.qty;
-      else emp.purchased.unshift({ id: generateId('p'), name: moved.name, qty: moved.qty, monthKey: curMonth, issuedAt: new Date().toISOString(), meta: moved.meta || '', atEmployeeExpense: Boolean(moved.atEmployeeExpense) });
+      else emp.purchased.unshift({ id: generateId('p'), name: moved.name, qty: moved.qty, monthKey: curMonth, issuedAt: new Date().toISOString(), meta: moved.meta || '' });
       emp.lastConsumableAutoAt = new Date().toISOString();
       if (emp.toDeliver.length === 0) emp.needsDelivery = false;
       persistState(); renderAll(); showToast(`«${moved.name}» перенесено в Выданный инвентарь`);
@@ -3025,7 +2992,7 @@
       if (!Array.isArray(emp.toDeliver)) emp.toDeliver = [];
       const existing = emp.toDeliver.find(d => d.name.trim().toLowerCase() === moved.name.trim().toLowerCase());
       if (existing) existing.qty += moved.qty;
-      else emp.toDeliver.unshift({ id: generateId('d'), name: moved.name, qty: moved.qty, meta: moved.meta || '', atEmployeeExpense: Boolean(moved.atEmployeeExpense) });
+      else emp.toDeliver.unshift({ id: generateId('d'), name: moved.name, qty: moved.qty, meta: moved.meta || '' });
       emp.needsDelivery = true;
       persistState(); renderAll(); showToast(`«${moved.name}» возвращено в Нужно довезти`);
     }
@@ -4239,7 +4206,7 @@
       renderInventoryPickerGrid(this.value);
     });
 
-    function openInventoryModal(empId, listType, itemId = null, defaultExpense = false) {
+    function openInventoryModal(empId, listType, itemId = null) {
       confirmDeleteInv = null;
       const { emp } = findEmployee(empId);
       if (!emp) return;
@@ -4258,8 +4225,6 @@
         document.getElementById('invQtyField').value = item.qty || 1;
         document.getElementById('invMetaField').value = item.meta || '';
         populateMonthSelect(item.monthKey || getCurrentMonthKey());
-        const expEl = document.getElementById('invEmployeeExpenseField');
-        if (expEl) expEl.checked = Boolean(item.atEmployeeExpense);
         delBtn.textContent = 'Удалить'; delBtn.classList.remove('hidden');
       } else {
         title.textContent = listType === 'purchased' ? 'Добавить в Выданный инвентарь' : 'Добавить в Нужно довезти';
@@ -4267,8 +4232,6 @@
         document.getElementById('invQtyField').value = 1;
         document.getElementById('invMetaField').value = '';
         populateMonthSelect(getCurrentMonthKey());
-        const expEl = document.getElementById('invEmployeeExpenseField');
-        if (expEl) expEl.checked = Boolean(defaultExpense);
         delBtn.classList.add('hidden');
       }
       fillDatalist('invNameOptionsList', getAllInventoryNameSuggestions());
@@ -5025,9 +4988,7 @@
     const AUTO_CONSUMABLES_LIST = [
       { name: 'Стекло внешнее', meta: 'Авто-расходник (раз в месяц)', qty: 2 },
       { name: 'Стекло внутреннее', meta: 'Авто-расходник (раз в месяц)', qty: 1 },
-      { name: 'Экран защитный', meta: 'Авто-расходник (раз в месяц)', qty: 1 },
-      { name: 'Фильтр', meta: 'Авто-расходник (раз в месяц)', qty: 1 },
-      { name: 'Предфильтр', meta: 'Авто-расходник (раз в месяц)', qty: 2 }
+      { name: 'Экран защитный', meta: 'Авто-расходник (раз в месяц)', qty: 1 }
     ];
 
     function getItemIssueTimestamp(item) {
@@ -5048,27 +5009,33 @@
       const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
       if (diffDays === 0) return 'сегодня';
       if (diffDays === 1) return 'вчера';
-      if (diffDays < 7) return `${diffDays} ${formatRuCount(diffDays, 'день', 'дня', 'дней').split(' ')[1]} назад`;
-      if (diffDays < 30) {
-        const w = Math.floor(diffDays / 7);
-        const remD = diffDays % 7;
-        const wStr = w === 1 ? 'неделю назад' : `${w} нед. назад`;
-        if (remD > 0) return `${wStr} (${remD} дн.)`;
-        return wStr;
+
+      const parts = [];
+      let rem = diffDays;
+
+      const years = Math.floor(rem / 365);
+      if (years > 0) {
+        parts.push(formatRuCount(years, 'год', 'года', 'лет'));
+        rem %= 365;
       }
-      const months = Math.floor(diffDays / 30);
-      const remDays = diffDays % 30;
-      const mStr = months === 1 ? 'месяц назад' : `${months} мес. назад`;
-      if (months < 3 && remDays > 0) {
-        if (remDays < 7) return `${mStr} (${formatRuCount(remDays, 'день', 'дня', 'дней')})`;
-        const remW = Math.floor(remDays / 7);
-        return `${mStr} (${remW} нед.)`;
+
+      const months = Math.floor(rem / 30);
+      if (months > 0) {
+        parts.push(formatRuCount(months, 'месяц', 'месяца', 'месяцев'));
+        rem %= 30;
       }
-      if (months < 12) return mStr;
-      const years = Math.floor(diffDays / 365);
-      if (years === 1) return 'год назад';
-      if (years < 5) return `${years} года назад`;
-      return `${years} лет назад`;
+
+      const weeks = Math.floor(rem / 7);
+      if (weeks > 0) {
+        parts.push(formatRuCount(weeks, 'неделя', 'недели', 'недель'));
+        rem %= 7;
+      }
+
+      if (rem > 0) {
+        parts.push(formatRuCount(rem, 'день', 'дня', 'дней'));
+      }
+
+      return `${parts.join(' ')} назад`;
     }
 
     function getGearAgeBadgeClass(timestampMs) {
@@ -5100,7 +5067,6 @@
             label: cat.label,
             itemName: latestItem.name,
             issuedAt: latestTs,
-            atEmployeeExpense: Boolean(latestItem.atEmployeeExpense),
             relText: formatRelativeTimeRu(latestTs),
             badgeClass: getGearAgeBadgeClass(latestTs)
           });
@@ -5148,10 +5114,9 @@
           </div>
           <div class="flex flex-wrap gap-2">
             ${summary.map(s => `
-              <div title="${escapeHtml(s.label)}: ${escapeHtml(s.itemName)}${s.atEmployeeExpense ? ' (За счет сотрудника)' : ''}" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-[11px] sm:text-xs font-extrabold leading-tight shadow-[0_1px_4px_rgba(0,0,0,0.04)] ${s.badgeClass}">
+              <div title="${escapeHtml(s.label)}: ${escapeHtml(s.itemName)}" class="inline-flex items-center gap-1 px-3 py-1 rounded-full border text-[11px] sm:text-xs font-extrabold leading-tight shadow-[0_1px_4px_rgba(0,0,0,0.04)] ${s.badgeClass}">
                 <span>${escapeHtml(s.short)}:</span>
                 <span class="font-bold opacity-95">${escapeHtml(s.relText)}</span>
-                ${s.atEmployeeExpense ? `<span class="ml-0.5 px-1.5 py-[1px] rounded-full bg-[#EA580C] text-white text-[9px] font-black leading-none" title="За счет сотрудника">за счет</span>` : ''}
               </div>
             `).join('')}
           </div>

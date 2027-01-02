@@ -840,7 +840,7 @@
       margin-left: -1rem;
       margin-right: -1rem;
       overflow: hidden;
-      box-shadow: 0 2px 8px rgba(48, 105, 166, 0.06), inset 0 0 0 1px rgba(255,255,255,0.42);
+      box-shadow: 0 2px 8px rgba(48, 105, 166, 0.06), 0 12px 22px -10px rgba(35, 75, 125, 0.24), 0 5px 10px -6px rgba(35, 75, 125, 0.16), inset 0 0 0 1px rgba(255,255,255,0.42);
     }
     @media (min-width: 640px) {
       .emp-inv-subcard {
@@ -938,7 +938,7 @@
       background: rgba(255, 255, 255, 0.28);
     }
     .emp-inv-footer-date {
-      margin-right: 12pt;
+      margin-right: 32pt;
       padding: 5px 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.72);
@@ -1158,9 +1158,9 @@
             <input id="empNameField" type="text" required placeholder="Например: Иван Петров" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
           </div>
           <div>
-            <label class="block text-xs font-bold text-[#6C7284] mb-1">Должность *</label>
+            <label class="block text-xs font-bold text-[#6C7284] mb-1">Должность</label>
             <div class="combo-wrap" data-combo="role">
-              <input id="empRoleField" type="text" required autocomplete="off" placeholder="Выберите из списка или введите свою" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
+              <input id="empRoleField" type="text" autocomplete="off" placeholder="Выберите из списка или введите свою" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
               <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
               <div class="combo-menu"></div>
             </div>
@@ -1170,14 +1170,6 @@
           <div>
             <label class="block text-xs font-bold text-[#6C7284] mb-1">Место работы (клиент)</label>
             <select id="empClientSelectField" class="w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-semibold text-[#181B24] focus:outline-none focus:border-[#1D202B]"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-[#6C7284] mb-1">Уточнение участка / цеха</label>
-            <div class="combo-wrap" data-combo="workplaceNote">
-              <input id="empWorkplaceNoteField" type="text" autocomplete="off" placeholder="Выберите или введите участок/цех" class="combo-input w-full h-11 px-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] text-sm font-medium text-[#181B24] focus:outline-none focus:border-[#1D202B]" />
-              <button type="button" class="combo-toggle" tabindex="-1" aria-label="Открыть список"><svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/></svg></button>
-              <div class="combo-menu"></div>
-            </div>
           </div>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#F4F6FB] border border-[#E2E6F2] space-y-2.5">
@@ -2508,7 +2500,7 @@
             ` : ''}
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" style="row-gap:28px">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-7" style="row-gap:28px;column-gap:28px">
             ${filtered.length > 0 ? filtered.map(client => {
               const emps = client.employees || [];
               const hasPending = emps.some(e => isEmployeePendingDelivery(e));
@@ -3946,7 +3938,6 @@
         clientSel.value = client.id;
         document.getElementById('empNameField').value = emp.name || '';
         document.getElementById('empRoleField').value = emp.role || '';
-        document.getElementById('empWorkplaceNoteField').value = emp.workplaceNote || '';
         state.draftPhones = Array.isArray(emp.phones) && emp.phones.length ? [...emp.phones] : (emp.phone ? [emp.phone] : ['']);
         document.getElementById('empAddressField').value = emp.address || '';
         document.getElementById('empViberField').value = emp.socials?.viber || '';
@@ -3999,13 +3990,11 @@
       const targetClientId = document.getElementById('empClientSelectField').value;
       const name = document.getElementById('empNameField').value.trim();
       const role = document.getElementById('empRoleField').value.trim();
-      if (!name || !role) return;
-      addUniqueToDict('savedRoles', role);
+      if (!name) return;
+      if (role) addUniqueToDict('savedRoles', role);
       addUniqueToDict('savedAddresses', document.getElementById('empAddressField').value.trim());
-      addUniqueToDict('savedWorkplaceNotes', document.getElementById('empWorkplaceNoteField').value.trim());
       const payload = {
         name, role,
-        workplaceNote: document.getElementById('empWorkplaceNoteField').value.trim(),
         phones: state.draftPhones.map(p => p.trim()).filter(Boolean),
         address: document.getElementById('empAddressField').value.trim(),
         socials: { viber: document.getElementById('empViberField').value.trim(), whatsapp: document.getElementById('empWhatsappField').value.trim(), telegram: document.getElementById('empTelegramField').value.trim() },
@@ -5318,6 +5307,9 @@
       { name: 'Фильтр', meta: 'Авто-расходник (раз в месяц)', qty: 1, match: /(?<!пред)фильтр/i },
       { name: 'Предфильтр', meta: 'Авто-расходник (раз в месяц)', qty: 1, match: /предфильтр/i }
     ];
+    // Эти позиции выдаются по плану или за счёт сотрудника и никогда
+    // не должны попадать в автоматическое ежемесячное довезение.
+    const AUTO_EXCLUDED_INVENTORY_RE = /обув|ботин|сапог|маск|верхн(?:яя|ей)?\s*одежд|нижн(?:яя|ей)?\s*одежд|балаклав|шапочк|шапк|фартук|краг|рукав/i;
 
     function getItemIssueTimestamp(item) {
       if (item && item.issuedAt && !isNaN(Date.parse(item.issuedAt))) {
@@ -5604,7 +5596,7 @@ function runMonthlyConsumablesAutomation() {
 
           for (const cons of AUTO_CONSUMABLES_LIST) {
             const issuedMatches = purchased.filter(it =>
-              it && typeof it.name === 'string' && cons.match.test(it.name.trim())
+              it && typeof it.name === 'string' && !AUTO_EXCLUDED_INVENTORY_RE.test(it.name.trim()) && cons.match.test(it.name.trim())
             );
             if (issuedMatches.length === 0) continue;
 

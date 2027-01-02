@@ -13,31 +13,59 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: hansavest-ios-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
-    runs-on: macos-14
+    name: Build unsigned IPA (macOS)
+    runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - name: Check out source
         uses: actions/checkout@v4
 
+      - name: Show build environment
+        run: |
+          sw_vers
+          xcodebuild -version
+
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          brew update
+          brew install xcodegen
 
       - name: Generate Xcode project
-        run: xcodegen generate --spec project.yml
+        run: |
+          xcodegen generate --spec project.yml
+          xcodebuild -list -project Hansavest.xcodeproj
 
       - name: Build unsigned iOS app
         run: |
-          xcodebuild             -project Hansavest.xcodeproj             -scheme Hansavest             -configuration Release             -sdk iphoneos             -derivedDataPath build             CODE_SIGNING_ALLOWED=NO             build
+          set -o pipefail
+          xcodebuild \
+            -project Hansavest.xcodeproj \
+            -scheme Hansavest \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
 
       - name: Package unsigned IPA
         run: |
+          set -euo pipefail
           APP_PATH="build/Build/Products/Release-iphoneos/Hansavest.app"
           test -d "$APP_PATH"
           mkdir -p ipa/Payload
-          cp -R "$APP_PATH" ipa/Payload/
+          ditto "$APP_PATH" "ipa/Payload/Hansavest.app"
           cd ipa
-          /usr/bin/ditto -c -k --sequesterRsrc --keepParent Payload Hansavest-unsigned.ipa
+          ditto -c -k --sequesterRsrc --keepParent Payload Hansavest-unsigned.ipa
+          test -s Hansavest-unsigned.ipa
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4

@@ -1,3 +1,4 @@
+// Native wrapper for the Hansavest web app.
 import SwiftUI
 import WebKit
 

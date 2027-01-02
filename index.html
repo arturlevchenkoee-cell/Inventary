@@ -861,20 +861,13 @@
       border-bottom: none;
     }
     .emp-inv-icon-box {
-      width: 48px;
-      height: 48px;
-      border-radius: 13px;
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
-    }
-    @media (max-width: 380px) {
-      .emp-inv-icon-box {
-        width: 42px;
-        height: 42px;
-        border-radius: 11px;
-      }
     }
     .emp-inv-icon-box.tone-green {
       background: #D7F5DC;
@@ -4516,7 +4509,8 @@
       document.getElementById('invListTypeField').value = listType;
       document.getElementById('invItemIdField').value = itemId || '';
       const monthWrap = document.getElementById('invMonthWrap');
-      if (listType === 'purchased') monthWrap.classList.remove('hidden'); else monthWrap.classList.add('hidden');
+      if (monthWrap) monthWrap.classList.remove('hidden');
+      const dayEl = document.getElementById('invIssuedDayField');
       const title = document.getElementById('modalInventoryTitle');
       const delBtn = document.getElementById('btnDeleteInventoryItem');
       if (itemId) {
@@ -4528,7 +4522,15 @@
         document.getElementById('invMetaField').value = item.meta || '';
         const expEl = document.getElementById('invEmployeeExpenseField');
         if (expEl) expEl.checked = Boolean(item.employeeExpense);
-        populateMonthSelect(item.monthKey || getCurrentMonthKey());
+        let selMonth = item.monthKey || getCurrentMonthKey();
+        let selDay = String(new Date().getDate()).padStart(2, '0');
+        if (item.issuedAt && !isNaN(Date.parse(item.issuedAt))) {
+          const dt = new Date(item.issuedAt);
+          selMonth = `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+          selDay = String(dt.getDate()).padStart(2, '0');
+        }
+        populateMonthSelect(selMonth);
+        if (dayEl) dayEl.value = selDay;
         delBtn.textContent = 'Удалить'; delBtn.classList.remove('hidden');
       } else {
         title.textContent = listType === 'purchased' ? 'Добавить в Выданный инвентарь' : 'Добавить в Нужно довезти';
@@ -4537,7 +4539,9 @@
         document.getElementById('invMetaField').value = '';
         const expElNew = document.getElementById('invEmployeeExpenseField');
         if (expElNew) expElNew.checked = Boolean(defaultEmployeeExpense);
+        const nowDt = new Date();
         populateMonthSelect(getCurrentMonthKey());
+        if (dayEl) dayEl.value = String(nowDt.getDate()).padStart(2, '0');
         delBtn.classList.add('hidden');
       }
       fillDatalist('invNameOptionsList', getAllInventoryNameSuggestions());
@@ -4690,23 +4694,37 @@
       const meta = document.getElementById('invMetaField').value.trim();
       const employeeExpense = Boolean(document.getElementById('invEmployeeExpenseField')?.checked);
       const monthKey = document.getElementById('invIssuedMonthField').value || getCurrentMonthKey();
+      const dayVal = parseInt(document.getElementById('invIssuedDayField')?.value, 10) || new Date().getDate();
+      const [mYear, mMonth] = monthKey.split('-').map(Number);
+      const maxDay = new Date(mYear, mMonth, 0).getDate();
+      const safeDay = Math.min(Math.max(1, dayVal), maxDay);
+      const chosenIso = new Date(mYear, mMonth - 1, safeDay, 12, 0, 0).toISOString();
       const { emp } = findEmployee(empId);
       if (!emp || !name) return;
       addUniqueToDict('savedInventoryNames', name);
       if (!Array.isArray(emp[listType])) emp[listType] = [];
       if (itemId) {
         const item = emp[listType].find(i => i.id === itemId);
-        if (item) { item.name = name; item.qty = qty; item.meta = meta; item.employeeExpense = employeeExpense; if (listType === 'purchased') item.monthKey = monthKey; }
+        if (item) {
+          item.name = name;
+          item.qty = qty;
+          item.meta = meta;
+          item.employeeExpense = employeeExpense;
+          item.monthKey = monthKey;
+          item.issuedAt = chosenIso;
+          if (listType === 'purchased') {
+            emp.lastConsumableAutoAt = chosenIso;
+          }
+        }
       } else {
-        const entry = { id: generateId('inv'), name, qty, meta };
+        const entry = { id: generateId('inv'), name, qty, meta, employeeExpense, monthKey, issuedAt: chosenIso };
         if (listType === 'purchased') {
-          entry.monthKey = monthKey;
-          entry.issuedAt = new Date().toISOString();
-          emp.lastConsumableAutoAt = new Date().toISOString();
+          emp.lastConsumableAutoAt = chosenIso;
         }
         emp[listType].unshift(entry);
         if (listType === 'toDeliver') emp.needsDelivery = true;
       }
+      runMonthlyConsumablesAutomation();
       persistState(); closeModal('modalInventory'); renderAll(); showToast('Инвентарь сохранён');
     });
 
@@ -5488,7 +5506,7 @@ function getEmployeeKeyGearSummary(emp) {
 
       const isInvExpanded = Boolean(state.expandedEmpInv && state.expandedEmpInv[emp.id]);
       const dividerHtml = `
-        <div class="flex items-center gap-2.5 my-3.5 cursor-pointer select-none" onclick="event.stopPropagation(); toggleEmpCardInv('${emp.id}');">
+        <div class="flex items-center gap-2.5 mt-3.5 ${isInvExpanded ? 'mb-3.5' : 'mb-3'} cursor-pointer select-none" onclick="event.stopPropagation(); toggleEmpCardInv('${emp.id}');">
           <div class="h-[2.5px] flex-1 rounded-full ${lineGradL} opacity-90"></div>
           <div class="emp-inv-divider-pill ${urgent ? 'is-urgent' : ''} hover:opacity-90 transition">
             ${getFieldIconSVG('cube', iconCls)}
@@ -5498,6 +5516,10 @@ function getEmployeeKeyGearSummary(emp) {
           <div class="h-[2.5px] flex-1 rounded-full ${lineGradR} opacity-90"></div>
         </div>
       `;
+
+      if (!isInvExpanded) {
+        return dividerHtml;
+      }
 
       const wavesSvg = `
         <svg class="emp-inv-waves" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
@@ -5531,25 +5553,23 @@ function getEmployeeKeyGearSummary(emp) {
         <div class="emp-inv-subcard">
           ${summary.map(s => `
             <div class="emp-inv-row" title="${escapeHtml(s.label)}: ${escapeHtml(s.itemName)}">
-              <div class="emp-inv-icon-box ${s.tone}">
-                ${getInventoryOutlineSVG(s.key, 'w-7 h-7 sm:w-8 sm:h-8')}
-              </div>
-              <div class="flex-1 min-w-0 flex flex-col gap-1.5">
-                <div class="flex items-center flex-nowrap gap-1.5 min-w-0">
-                  <span class="text-[15px] sm:text-[17px] font-extrabold text-[#0B131E] leading-tight truncate">${escapeHtml(s.short)}</span>
-                  <span class="emp-inv-badge ${s.tone}">
-                    ${clockSvg}
-                    <span>${escapeHtml(s.relText)}</span>
-                  </span>
+              <div class="w-1/2 flex items-center gap-2.5 min-w-0 pr-2">
+                <div class="emp-inv-icon-box ${s.tone}">
+                  ${getInventoryOutlineSVG(s.key, 'w-5 h-5')}
                 </div>
+                <span class="text-[14px] sm:text-[15px] font-extrabold text-[#0B131E] leading-tight truncate">${escapeHtml(s.short)}</span>
+              </div>
+              <div class="w-1/2 flex flex-col items-start gap-1 min-w-0 pl-1">
+                <span class="emp-inv-badge ${s.tone}">
+                  ${clockSvg}
+                  <span>${escapeHtml(s.relText)}</span>
+                </span>
                 ${s.expenseRelText ? `
-                  <div class="flex items-center flex-nowrap min-w-0">
-                    <span class="emp-inv-expense-badge">
-                      ${userSvg}
-                      <span class="truncate">За счёт сотрудника:</span>
-                      <strong class="font-extrabold shrink-0">${escapeHtml(s.expenseRelText)}</strong>
-                    </span>
-                  </div>
+                  <span class="emp-inv-expense-badge">
+                    ${userSvg}
+                    <span class="truncate">За счёт:</span>
+                    <strong class="font-extrabold shrink-0">${escapeHtml(s.expenseRelText)}</strong>
+                  </span>
                 ` : ''}
               </div>
             </div>
@@ -5578,17 +5598,11 @@ function runMonthlyConsumablesAutomation() {
           if (purchased.length === 0) continue; // Если ничего не добавлено, автоматизация не запускается
           if (!Array.isArray(emp.toDeliver)) emp.toDeliver = [];
 
-          // Находим последнюю дату выдачи основного инвентаря / сварочной маски / одежды / обуви
-          let triggerTs = 0;
-          if (emp.lastConsumableAutoAt) {
-            triggerTs = new Date(emp.lastConsumableAutoAt).getTime();
-          } else {
-            const latestGear = purchased.reduce((max, it) => {
-              const t = getItemIssueTimestamp(it);
-              return t > max ? t : max;
-            }, 0);
-            triggerTs = latestGear;
-          }
+          // Находим последнюю дату выдачи из фактически выданного инвентаря
+          const triggerTs = purchased.reduce((max, it) => {
+            const t = getItemIssueTimestamp(it);
+            return t > max ? t : max;
+          }, 0);
 
           if (triggerTs > 0 && (now - triggerTs) >= THIRTY_DAYS_MS) {
             let addedForEmp = false;

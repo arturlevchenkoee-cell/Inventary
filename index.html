@@ -832,15 +832,15 @@
     }
     .emp-inv-subcard {
       position: relative;
-      border-radius: 22px 22px 0 0;
-      background: linear-gradient(180deg, #EAF2FC 0%, #DCEBFA 100%);
-      border-top: 1px solid #C7DDF5;
-      border-left: none;
-      border-right: none;
-      border-bottom: none;
+      border-radius: 22px;
+      background:
+        linear-gradient(180deg, #EAF2FC 0%, #DCEBFA 100%) padding-box,
+        linear-gradient(135deg, #8DBCEB 0%, #D8EAFE 42%, #78AEE7 100%) border-box;
+      border: 1.5px solid transparent;
       margin-left: -1rem;
       margin-right: -1rem;
       overflow: hidden;
+      box-shadow: 0 2px 8px rgba(48, 105, 166, 0.06), inset 0 0 0 1px rgba(255,255,255,0.42);
     }
     @media (min-width: 640px) {
       .emp-inv-subcard {
@@ -938,6 +938,7 @@
       background: rgba(255, 255, 255, 0.28);
     }
     .emp-inv-footer-date {
+      margin-right: 12pt;
       padding: 5px 12px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.72);
@@ -2507,7 +2508,7 @@
             ` : ''}
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4" style="row-gap:28px">
             ${filtered.length > 0 ? filtered.map(client => {
               const emps = client.employees || [];
               const hasPending = emps.some(e => isEmployeePendingDelivery(e));
@@ -5594,41 +5595,46 @@ function runMonthlyConsumablesAutomation() {
       for (const client of state.data.clients || []) {
         for (const emp of client.employees || []) {
           if ((emp.workStatus || 'working') !== 'working') continue;
+
+          // Автоматизация работает только с расходниками, которые реально
+          // присутствуют в разделе «Выданный инвентарь» этого сотрудника.
           const purchased = Array.isArray(emp.purchased) ? emp.purchased : [];
-          if (purchased.length === 0) continue; // Если ничего не добавлено, автоматизация не запускается
+          if (purchased.length === 0) continue;
           if (!Array.isArray(emp.toDeliver)) emp.toDeliver = [];
 
-          // Находим последнюю дату выдачи из фактически выданного инвентаря
-          const triggerTs = purchased.reduce((max, it) => {
-            const t = getItemIssueTimestamp(it);
-            return t > max ? t : max;
-          }, 0);
+          for (const cons of AUTO_CONSUMABLES_LIST) {
+            const issuedMatches = purchased.filter(it =>
+              it && typeof it.name === 'string' && cons.match.test(it.name.trim())
+            );
+            if (issuedMatches.length === 0) continue;
 
-          if (triggerTs > 0 && (now - triggerTs) >= THIRTY_DAYS_MS) {
-            let addedForEmp = false;
-            for (const cons of AUTO_CONSUMABLES_LIST) {
-              const alreadyPending = emp.toDeliver.some(
-                d => (d.name || '').trim().toLowerCase() === cons.name.toLowerCase()
-              );
-              if (!alreadyPending) {
-                emp.toDeliver.push({
-                  id: generateId('auto'),
-                  name: cons.name,
-                  qty: cons.qty,
-                  meta: cons.meta,
-                  isAutoConsumable: true
-                });
-                addedForEmp = true;
-                addedCount++;
-              }
-            }
-            if (addedForEmp) {
-              emp.needsDelivery = true;
-              emp.lastConsumableAutoAt = new Date().toISOString();
-            }
+            // Срок отсчитывается отдельно для каждого типа расходника,
+            // а не от последней выдачи любого предмета.
+            const latestIssueTs = issuedMatches.reduce((max, it) => {
+              const ts = getItemIssueTimestamp(it);
+              return ts > max ? ts : max;
+            }, 0);
+            if (!latestIssueTs || (now - latestIssueTs) < THIRTY_DAYS_MS) continue;
+
+            const alreadyPending = emp.toDeliver.some(d =>
+              (d.name || '').trim().toLowerCase() === cons.name.toLowerCase()
+            );
+            if (alreadyPending) continue;
+
+            emp.toDeliver.push({
+              id: generateId('auto'),
+              name: cons.name,
+              qty: cons.qty,
+              meta: cons.meta,
+              isAutoConsumable: true
+            });
+            emp.needsDelivery = true;
+            emp.lastConsumableAutoAt = new Date().toISOString();
+            addedCount++;
           }
         }
       }
+
       if (addedCount > 0) {
         persistState();
         console.log(`[Автоматизация] Добавлено позиций расходников: ${addedCount}`);
